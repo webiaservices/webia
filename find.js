@@ -195,12 +195,9 @@
     var glowP    = $(".hv-portal-glow");
     var edge     = $("[data-hv-star-edge]");
     var edgeLine = $("[data-hv-star-line]");
-    var rbA      = $("[data-hv-rb-a]");
-    var rbB      = $("[data-hv-rb-b]");
-    var tpA      = $("[data-hv-tp-a]");
-    var tpB      = $("[data-hv-tp-b]");
+    var ribbons  = $$("[data-hv-rb]");
     var nav      = $(".nav");
-    if (!copy || !visual || !curtain || !brand || !rbA || !rbB || !tpA || !tpB) return;
+    if (!copy || !visual || !curtain || !brand || !ribbons.length) return;
 
     var isDark = false;
     function setDark(v) { if (v !== isDark) { isDark = v; if (nav) nav.classList.toggle("nav--dark", v); } }
@@ -256,7 +253,6 @@
     });
 
     var desk = window.matchMedia("(min-width: 1024px)").matches;
-    gsap.set([rbA, rbB], { svgOrigin: "800 450" });
     tl.to(hint, { opacity: 0, duration: 0.05 }, 0)
       .to(copy, { yPercent: -22, opacity: 0, ease: "power2.in", duration: 0.25 }, 0)
       .to(visual, { scale: 0.9, yPercent: desk ? -2 : -4, ease: "power1.inOut", duration: 0.45 }, 0);
@@ -266,15 +262,17 @@
     tl.to(portal, { p: 1, duration: 0.42, ease: "power2.in", onUpdate: applyPortal }, 0.1)
       .set(visual, { opacity: 0 }, 0.53)
       .fromTo(brand, { scale: 1.12 }, { scale: 1, ease: "power2.out", duration: 0.6 }, 0.1)
-      .fromTo(glowP, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2)
-      // los listones entran girando y se cruzan
-      .fromTo(rbB, { rotation: -18, y: 380 },
-                   { rotation: 0, y: 0, ease: "power3.out", duration: 0.34 }, 0.3)
-      .fromTo(rbA, { rotation: 18, y: -380 },
-                   { rotation: 0, y: 0, ease: "power3.out", duration: 0.34 }, 0.36)
-      // el texto corre sobre cada curva, en sentidos opuestos
-      .fromTo(tpA, { attr: { startOffset: -3400 } }, { attr: { startOffset: -1200 }, duration: 0.8 }, 0.3)
-      .fromTo(tpB, { attr: { startOffset: -1200 } }, { attr: { startOffset: -3400 }, duration: 0.8 }, 0.3);
+      .fromTo(glowP, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
+
+    // 4 listones: cada uno entra deslizándose desde su lado y su texto corre
+    // alternando izquierda→derecha / derecha→izquierda
+    ribbons.forEach(function (rb, i) {
+      var dir = rb.getAttribute("data-dir") === "-1" ? -1 : 1;
+      var tp = rb.querySelector("[data-hv-tp]");
+      tl.fromTo(rb, { x: -dir * 2000 }, { x: 0, ease: "power3.out", duration: 0.36 }, 0.28 + i * 0.045);
+      if (tp) tl.fromTo(tp, { attr: { startOffset: dir > 0 ? -3600 : -1200 } },
+                            { attr: { startOffset: dir > 0 ? -1200 : -3600 }, duration: 0.82 }, 0.28);
+    });
     applyPortal();
 
     var st = tl.scrollTrigger;

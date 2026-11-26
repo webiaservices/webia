@@ -363,16 +363,18 @@ html.js{ scroll-behavior:auto; }
     radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0,0,0,.6) 100%);
 }
 .hv-ribbons{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-.hv-rb-band,.hv-rb-shadow{ fill:none; stroke-width:150; stroke-linecap:butt; }
-.hv-rb-shadow{ stroke:#000; opacity:.5; transform:translateY(22px); }
-.hv-rb-a .hv-rb-band{ stroke:#F2EFE9; }
-.hv-rb-b .hv-rb-band{ stroke:#4B3BF0; }
+.hv-rb-band,.hv-rb-shadow{ fill:none; stroke-width:142; stroke-linecap:butt; }
+.hv-rb-shadow{ stroke:#000; opacity:.5; transform:translateY(16px); }
+.hv-rb-ivory  .hv-rb-band{ stroke:#F2EFE9; }
+.hv-rb-indigo .hv-rb-band{ stroke:#4B3BF0; }
+.hv-rb-lilac  .hv-rb-band{ stroke:#C4B5FD; }
+.hv-rb-violet .hv-rb-band{ stroke:#7C3AED; }
 .hv-rb-text{
   font-family:"Space Grotesk",Inter,sans-serif; font-weight:700;
-  font-size:104px; letter-spacing:-.01em;
+  font-size:96px; letter-spacing:-.01em;
 }
-.hv-rb-a .hv-rb-text{ fill:#17141F; }
-.hv-rb-b .hv-rb-text{ fill:#F2EFE9; }
+.hv-rb-ivory .hv-rb-text, .hv-rb-lilac .hv-rb-text{ fill:#17141F; }
+.hv-rb-indigo .hv-rb-text, .hv-rb-violet .hv-rb-text{ fill:#F2EFE9; }
 
 /* borde de luz de la ✦ mientras se abre */
 .hv-star-edge{
@@ -386,8 +388,8 @@ html.js{ scroll-behavior:auto; }
 
 @media (max-width:760px){
   .hero-v2 .hv-scroll{ display:none; }
-  .hv-rb-band,.hv-rb-shadow{ stroke-width:132; }
-  .hv-rb-text{ font-size:88px; }
+  .hv-rb-band,.hv-rb-shadow{ stroke-width:136; }
+  .hv-rb-text{ font-size:84px; }
 }
 
 /* ---------- 4. LOGOS DE CLIENTES A COLOR ----------------- */
