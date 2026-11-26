@@ -218,20 +218,40 @@
     if (win && desk) tl.fromTo(win, { rotationX: 6 }, { rotationX: 0, duration: 0.34 }, 0);
     if (phone) tl.to(phone, { yPercent: desk ? -8 : -6, duration: 0.42 }, 0);
 
-    tl.fromTo(curtain, { clipPath: "inset(100% 0% 0% 0%)" },
-                       { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.3 }, 0.18)
-      .fromTo(edgeIn, { yPercent: 100 }, { yPercent: 0, ease: "power2.inOut", duration: 0.3 }, 0.18)
-      .fromTo(edgeIn, { opacity: 0 }, { opacity: 1, duration: 0.03 }, 0.18)
-      .to(edgeIn, { opacity: 0, duration: 0.05 }, 0.45)
-      .set(visual, { opacity: 0 }, 0.5)
+    // estilo del telón: ?telon=marfil (default) | original
+    var telon = "marfil";
+    try {
+      var q = new URLSearchParams(window.location.search).get("telon");
+      if (q && /^(marfil|original)$/.test(q)) telon = q;
+    } catch (e) {}
+    curtain.setAttribute("data-telon", telon);
+
+    if (telon === "original") {
+      // barrido de abajo hacia arriba con línea láser
+      tl.fromTo(curtain, { clipPath: "inset(100% 0% 0% 0%)" },
+                         { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.3 }, 0.18)
+        .fromTo(edgeIn, { yPercent: 100 }, { yPercent: 0, ease: "power2.inOut", duration: 0.3 }, 0.18)
+        .fromTo(edgeIn, { opacity: 0 }, { opacity: 1, duration: 0.03 }, 0.18)
+        .to(edgeIn, { opacity: 0, duration: 0.05 }, 0.45)
+        .fromTo(letters, { yPercent: 118 },
+                         { yPercent: 0, ease: "power3.out", duration: 0.2, stagger: 0.04 }, 0.32);
+    } else {
+      // el producto se vuelve una tarjeta negra que crece hasta llenar la pantalla
+      // y la cámara "aterriza" sobre la palabra
+      tl.fromTo(curtain, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.16)
+        .fromTo(curtain, { clipPath: "inset(34% 30% 26% 30% round 36px)" },
+                         { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "expo.inOut", duration: 0.36 }, 0.16)
+        .fromTo(brand, { scale: 1.32 }, { scale: 1, ease: "expo.out", duration: 0.5 }, 0.24)
+        .fromTo(letters, { yPercent: 118, rotation: 7 },
+                         { yPercent: 0, rotation: 0, ease: "expo.out", duration: 0.26, stagger: 0.035 }, 0.3);
+    }
+    tl.set(visual, { opacity: 0 }, 0.5)
       .fromTo(fill, { scale: 1.24, xPercent: -5 }, { scale: 1, xPercent: 5, duration: 0.82 }, 0.18)
-      .fromTo(letters, { yPercent: 118 },
-                       { yPercent: 0, ease: "power3.out", duration: 0.2, stagger: 0.04 }, 0.32)
       .fromTo(spark, { scale: 0, rotation: -140, opacity: 0, transformOrigin: "50% 50%" },
                      { scale: 1, rotation: 0, opacity: 1, ease: "back.out(2.2)", duration: 0.14 }, 0.56)
       .fromTo(tags, { opacity: 0, y: 14 },
                     { opacity: 1, y: 0, ease: "power2.out", duration: 0.12, stagger: 0.03 }, 0.6)
-      .fromTo(brand, { scale: 1 }, { scale: 1.03, duration: 0.25 }, 0.75);
+      .fromTo(brand, { scale: 1 }, { scale: 1.03, duration: 0.25, immediateRender: false }, 0.75);
 
     var st = tl.scrollTrigger;
 

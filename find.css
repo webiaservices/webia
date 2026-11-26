@@ -418,6 +418,26 @@ html.lenis{ scroll-behavior:auto !important; }
   box-shadow:0 0 16px 2px rgba(155,48,217,.6), 0 0 70px 10px rgba(75,59,240,.32);
 }
 
+/* variantes del telón (find.js: ?telon=marfil | original) */
+.hv-curtain[data-telon="marfil"] .hv-fill img{ display:none; }
+
+/* marfil: letras del color del sitio con un brillo que las recorre */
+.hv-curtain[data-telon="marfil"] .hv-fill{
+  background:linear-gradient(180deg,#FBFAF7 0%,#F2EFE9 55%,#E4DED2 100%);
+}
+.hv-curtain[data-telon="marfil"] .hv-fill::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(104deg,transparent 38%,rgba(255,255,255,.95) 49%,rgba(196,181,253,.35) 52%,transparent 62%);
+  background-size:260% 100%; background-position:160% 0;
+  animation:hvSheen 4.8s cubic-bezier(.65,0,.35,1) infinite;
+  animation-play-state:paused;
+}
+.hv-curtain[data-telon="marfil"].is-live .hv-fill::after{ animation-play-state:running; }
+@keyframes hvSheen{ 0%{background-position:160% 0} 55%,100%{background-position:-60% 0} }
+
+/* en las variantes nuevas el único acento es el ✦ */
+.hv-curtain:not([data-telon="original"]) .hv-tag span + span::before{ color:rgba(242,239,233,.38); }
+
 /* telón en celular */
 @media (max-width:760px){
   .hv-brand .hv-word, .hv-brand .hv-spark{ font-size:29vw; }

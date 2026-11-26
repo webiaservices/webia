@@ -8,21 +8,31 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=20260930a">
+  <link rel="stylesheet" href="styles.css?v=20261126a">
 
-  <link rel="stylesheet" href="find.css?v=20261001k">
+  <link rel="stylesheet" href="find.css?v=20261126a">
   </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
   <div class="scroll-bar" data-scroll-bar="" aria-hidden="true"><i></i></div>
 
   <div class="splash" data-splash="" aria-hidden="true">
+    <div class="splash-flare" data-sp-flare=""></div>
     <div class="splash-inner">
-      <svg class="splash-logo" viewBox="0 0 120 100">
-        <path class="splash-w" d="M16 26 L39 79 L60 39 L81 79 L100 31" fill="none" stroke="var(--indigo)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"></path>
-        <path class="splash-star" d="M103 4 L107.5 14.5 L118 19 L107.5 23.5 L103 34 L98.5 23.5 L88 19 L98.5 14.5 Z" fill="var(--violet)"></path>
+      <svg class="splash-logo" data-sp-logo="" viewBox="0 0 120 100" overflow="visible">
+        <defs>
+          <linearGradient id="spShine" gradientUnits="userSpaceOnUse" x1="-90" y1="0" x2="-30" y2="0">
+            <stop offset="0" stop-color="#F2EFE9"></stop>
+            <stop offset=".5" stop-color="#FFFFFF"></stop>
+            <stop offset="1" stop-color="#F2EFE9"></stop>
+          </linearGradient>
+        </defs>
+        <path class="splash-w sw-echo sw-echo-2" d="M16 26 L39 79 L60 39 L81 79 L100 31"></path>
+        <path class="splash-w sw-echo sw-echo-1" d="M16 26 L39 79 L60 39 L81 79 L100 31"></path>
+        <path class="splash-w sw-main" data-sp-w="" d="M16 26 L39 79 L60 39 L81 79 L100 31"></path>
+        <path class="splash-star" data-sp-star="" d="M103 4 L107.5 14.5 L118 19 L107.5 23.5 L103 34 L98.5 23.5 L88 19 L98.5 14.5 Z"></path>
       </svg>
-      <span class="splash-word">webia</span>
+      <span class="splash-word" data-sp-word=""><span>w</span><span>e</span><span>b</span><span>i</span><span>a</span></span>
     </div>
   </div>
 
@@ -435,63 +445,64 @@
     <section class="pricing" id="precios">
       <div class="section-head">
         <p class="kicker reveal">Precios</p>
-        <h2 class="reveal">Paquetes claros, sin letras chiquitas<span class="dot-accent">.</span></h2>
-      </div>
-      <div class="price-grid">
-        <article class="price reveal" data-tilt="">
-          <h3>Esencial</h3>
-          <p class="price-for">Para arrancar con presencia</p>
-          <p class="price-amount">$6,999 <span>MXN</span></p>
-          <ul>
-            <li>Landing page de una sección larga</li>
-            <li>Diseño a la medida, responsive</li>
-            <li>Botón directo a WhatsApp</li>
-            <li>Entrega en 7 días</li>
-          </ul>
-          <a class="btn btn-ghost btn-block" href="#contacto" data-snd="click" data-plan="Esencial"><span>Empezar</span></a>
-        </article>
-        <article class="price price-featured reveal d1" data-tilt="">
-          <span class="price-badge">Más pedido</span>
-          <h3>Pro</h3>
-          <p class="price-for">Para negocios que quieren vender más</p>
-          <p class="price-amount">$9,999 <span>MXN</span></p>
-          <ul>
-            <li>Hasta 5 secciones o páginas</li>
-            <li>Animaciones y efectos premium</li>
-            <li>Formulario + WhatsApp + mapa</li>
-            <li>SEO básico para Google</li>
-            <li>2 rondas de cambios incluidas</li>
-          </ul>
-          <a class="btn btn-primary btn-block" href="#contacto" data-snd="click" data-plan="Pro"><span>Quiero el Pro →</span></a>
-        </article>
-        <article class="price reveal d2" data-tilt="">
-          <h3>Premium</h3>
-          <p class="price-for">La experiencia completa</p>
-          <p class="price-amount">$13,999 <span>MXN</span></p>
-          <ul>
-            <li>Todo lo del paquete Pro</li>
-            <li>Catálogo o tienda básica</li>
-            <li>Textos redactados por nosotros</li>
-            <li>Sesión de identidad de marca</li>
-            <li>Soporte 3 meses</li>
-          </ul>
-          <a class="btn btn-ghost btn-block" href="#contacto" data-snd="click" data-plan="Premium"><span>Hablemos</span></a>
-        </article>
+        <h2 class="reveal">Sistemas a la medida. Webs a precio fijo<span class="dot-accent">.</span></h2>
       </div>
 
-      <article class="price-systems reveal" data-tilt="">
-        <div class="ps-text">
-          <p class="kicker kicker-light">Sistemas a medida</p>
-          <h3>¿Necesitas un sistema, no una página?</h3>
-          <p>Software hecho a tu medida: paneles, automatizaciones, auditorías y reportes. Cada proyecto se cotiza después de entender tu operación — no vendemos módulos de catálogo.</p>
-        </div>
-        <div class="ps-cta">
-          <p class="ps-amount">Proyecto a cotizar</p>
-          <a class="btn btn-light btn-lg" href="#contacto" data-magnetic="" data-snd="click" data-plan="Sistema a medida"><span>Agendar diagnóstico →</span></a>
-        </div>
-      </article>
+      <div class="pz">
+        <article class="pz-sys reveal" data-tilt="">
+          <div class="pz-sys-top">
+            <p class="kicker kicker-light">Sistemas a medida</p>
+            <span class="pz-badge">Lo que más hacemos</span>
+          </div>
+          <h3>Software hecho alrededor de cómo opera tu negocio.</h3>
+          <p class="pz-sys-lead">Cada sistema se cotiza después de entender tu operación. No vendemos módulos de catálogo: diseñamos y programamos lo que de verdad necesitas.</p>
+          <ul>
+            <li>Paneles con lo importante, en tiempo real</li>
+            <li>Agentes y chatbots con IA</li>
+            <li>Automatizaciones de lo repetitivo</li>
+            <li>Auditorías y reportes que se arman solos</li>
+          </ul>
+          <div class="pz-sys-cta">
+            <p class="pz-quote">Cotiza con nosotros</p>
+            <a class="btn btn-light" href="#contacto" data-magnetic="" data-snd="click" data-plan="Sistema a medida"><span>Agendar diagnóstico →</span></a>
+          </div>
+        </article>
 
-      <p class="price-note reveal">Dominio y hosting se cotizan aparte (hosting desde $250 MXN/mes). Precios de lanzamiento.</p>
+        <div class="pz-webs">
+          <article class="pz-web reveal d1">
+            <div class="pz-web-info">
+              <h3>Web Esencial</h3>
+              <p>Landing de una sección larga, diseño a la medida, botón directo a WhatsApp. Entrega en 7 días.</p>
+            </div>
+            <div class="pz-web-buy">
+              <p class="pz-price">$6,999 <span>MXN</span></p>
+              <a class="pz-link" href="#contacto" data-snd="click" data-plan="Esencial">Empezar →</a>
+            </div>
+          </article>
+          <article class="pz-web pz-web-hot reveal d2">
+            <div class="pz-web-info">
+              <h3>Web Pro <span class="pz-chip">Más pedido</span></h3>
+              <p>Hasta 5 secciones, animaciones premium, formulario + WhatsApp + mapa, SEO básico y 2 rondas de cambios.</p>
+            </div>
+            <div class="pz-web-buy">
+              <p class="pz-price">$9,999 <span>MXN</span></p>
+              <a class="pz-link" href="#contacto" data-snd="click" data-plan="Pro">Quiero el Pro →</a>
+            </div>
+          </article>
+          <article class="pz-web reveal d3">
+            <div class="pz-web-info">
+              <h3>Web Premium</h3>
+              <p>Todo lo del Pro, más catálogo o tienda básica, textos redactados por nosotros, identidad de marca y 3 meses de soporte.</p>
+            </div>
+            <div class="pz-web-buy">
+              <p class="pz-price">$13,999 <span>MXN</span></p>
+              <a class="pz-link" href="#contacto" data-snd="click" data-plan="Premium">Hablemos →</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <p class="price-note reveal">Webs: dominio y hosting se cotizan aparte (hosting desde $250 MXN/mes). Precios de lanzamiento.</p>
     </section>
 
     <section class="process">
@@ -570,11 +581,11 @@
   <script defer="" src="gsap.min.js"></script>
   <script defer="" src="ScrollTrigger.min.js"></script>
   <script defer="" src="manifest.js?v=20260930a"></script>
-  <script defer="" src="main.js?v=20261001c"></script>
+  <script defer="" src="main.js?v=20261126a"></script>
 
 
 
 
 <script defer="" src="lenis.min.js?v=20261001c"></script>
-<script defer="" src="find.js?v=20261001k"></script>
+<script defer="" src="find.js?v=20261126a"></script>
 </body></html>

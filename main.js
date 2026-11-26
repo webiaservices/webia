@@ -43,16 +43,77 @@
   }
   function initSplash() {
     var splash = $("[data-splash]");
-    if (!splash) { hideSplash(); return; }
-    var minTime = 1500; // deja respirar la animación del logo
-    var t0 = performance.now();
-    function done() {
-      var left = Math.max(0, minTime - (performance.now() - t0));
-      setTimeout(hideSplash, left);
+    // sin intro si no hay movimiento o si la pestaña abrió en segundo plano
+    if (!splash || reduced || document.hidden) { hideSplash(); return; }
+    var gsap = window.gsap;
+    var loaded = document.readyState === "complete";
+    if (!loaded) window.addEventListener("load", function () { loaded = true; });
+    setTimeout(hideSplash, 6000); // seguridad JS adicional
+
+    // Respaldo sin GSAP: la animación CSS hace el trabajo
+    if (!gsap) {
+      var t0 = performance.now();
+      var done = function () { setTimeout(hideSplash, Math.max(0, 1600 - (performance.now() - t0))); };
+      if (loaded) done(); else window.addEventListener("load", done);
+      return;
     }
-    if (document.readyState === "complete") done();
-    else window.addEventListener("load", done);
-    setTimeout(hideSplash, 4000); // seguridad JS adicional
+
+    splash.classList.add("is-gsap");
+    var logo   = $("[data-sp-logo]", splash);
+    var w      = $("[data-sp-w]", splash);
+    var echo1  = $(".sw-echo-1", splash);
+    var echo2  = $(".sw-echo-2", splash);
+    var star   = $("[data-sp-star]", splash);
+    var flare  = $("[data-sp-flare]", splash);
+    var shine  = $("#spShine", splash);
+    var wordEl = $("[data-sp-word]", splash);
+    var word   = $$("span", wordEl);
+
+    // segunda visita en la sesión: misma intro, más rápida
+    var seen = false;
+    try { seen = sessionStorage.getItem("webia-intro") === "1"; sessionStorage.setItem("webia-intro", "1"); } catch (e) {}
+
+    wordEl.style.overflow = "hidden";
+    wordEl.style.padding = ".12em .05em";
+    gsap.set([w, echo1, echo2], { strokeDasharray: "210 400", strokeDashoffset: 230 });
+    gsap.set(echo1, { opacity: 0, x: -7, y: 5 });
+    gsap.set(echo2, { opacity: 0, x: -14, y: 10 });
+    gsap.set(star, { x: 0, y: 0, scale: 0, rotation: -220, svgOrigin: "103 19" });
+    gsap.set(word, { yPercent: 120 });
+    gsap.set(logo, { scale: 0.82, transformOrigin: "50% 50%" });
+    gsap.set(flare, { scale: 0.25, opacity: 0 });
+
+    // 1) entrada: trazos en eco que se funden en la W, destello y palabra
+    var tl = gsap.timeline({ onComplete: exit });
+    tl.to(flare, { opacity: 1, scale: 1, duration: 1.1, ease: "power2.out" }, 0)
+      .to(echo2, { strokeDashoffset: 0, opacity: 0.12, duration: 0.6, ease: "expo.inOut" }, 0.04)
+      .to(echo1, { strokeDashoffset: 0, opacity: 0.28, duration: 0.66, ease: "expo.inOut" }, 0.11)
+      .to(w, { strokeDashoffset: 0, duration: 0.78, ease: "expo.inOut" }, 0.18)
+      .to(logo, { scale: 1, duration: 1.4, ease: "expo.out" }, 0.12)
+      .to([echo1, echo2], { x: 0, y: 0, duration: 0.55, ease: "expo.inOut" }, 0.62)
+      .to([echo1, echo2], { opacity: 0, duration: 0.25 }, 0.98)
+      .to(star, { scale: 1, rotation: 0, duration: 0.75, ease: "back.out(2.6)" }, 0.8)
+      .fromTo(shine, { attr: { x1: -90, x2: -30 } },
+                     { attr: { x1: 150, x2: 210 }, duration: 0.95, ease: "power2.inOut" }, 0.98)
+      .to(word, { yPercent: 0, duration: 0.85, ease: "expo.out", stagger: 0.055 }, 0.92)
+      .to({}, { duration: 0.3 });
+    if (seen) tl.timeScale(1.8);
+
+    // 2) salida: la cámara entra por el trazo de la W (marfil = fondo del sitio)
+    function exit() {
+      var waited = 0;
+      (function go() {
+        if (!loaded && waited < 2500) { waited += 100; setTimeout(go, 100); return; }
+        var ex = gsap.timeline();
+        ex.to(word, { yPercent: -120, duration: 0.45, ease: "power3.in", stagger: 0.03 }, 0)
+          .to(star, { scale: 0, rotation: 160, duration: 0.4, ease: "power3.in" }, 0)
+          .to(flare, { opacity: 0, duration: 0.4 }, 0)
+          // (49.5, 59) cae sobre el trazo central de la W
+          .to(logo, { scale: 160, duration: 1.05, ease: "expo.in", transformOrigin: "41.25% 59%" }, 0.1)
+          .call(hideSplash, null, 1.08);
+        if (seen) ex.timeScale(1.5);
+      })();
+    }
   }
 
   /* ----------------------------------------------------------
