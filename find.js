@@ -69,8 +69,15 @@
     var root = document.documentElement;
     root.classList.add("js-hv");
     // setTimeout (no rAF): corre aunque la pestaña esté en segundo plano
-    setTimeout(function () { root.classList.add("hv-in"); }, 70);
-    setTimeout(function () { root.classList.add("hv-in"); }, 1200);
+    var go = function () { root.classList.add("hv-in"); };
+    if ($("[data-splash]") && !window.__webiaIntroDone) {
+      // el hero entra cuando la marca termina su intro (main.js)
+      window.addEventListener("webia:intro-done", function () { setTimeout(go, 80); });
+      setTimeout(go, 12000);
+    } else {
+      setTimeout(go, 70);
+      setTimeout(go, 1200);
+    }
   }
 
   /* ---------- 4. HERO: el producto reacciona al mouse ------ */

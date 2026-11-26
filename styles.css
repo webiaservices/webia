@@ -67,70 +67,64 @@ h1, h2, h3 { font-family: var(--disp); text-wrap: balance; line-height: 1.04; le
 .skip-link:focus { top: 1rem; }
 
 /* =============================================================
-   3. Splash — intro de marca (motion design con GSAP en main.js;
-      este CSS es el respaldo si GSAP no carga)
+   3. Splash — intro de marca (coreografía GSAP en main.js).
+      Todo es SVG vectorial: nada se escala hacia arriba como imagen.
    ============================================================= */
 .splash {
   position: fixed; inset: 0;
   z-index: 10000;
-  display: grid; place-items: center;
-  background: #060509;
-  overflow: hidden;
-  transition: opacity .5s var(--ease-out);
-  /* Seguridad CSS: se oculta solo aunque el JS falle */
-  animation: splashSafety .01s 6.5s forwards;
+  pointer-events: auto;
+  /* Seguridad CSS: se oculta sola aunque el JS falle */
+  animation: splashSafety .01s 12s forwards;
 }
-@keyframes splashSafety {
-  to { opacity: 0; pointer-events: none; visibility: hidden; }
+@keyframes splashSafety { to { opacity: 0; pointer-events: none; visibility: hidden; } }
+.splash.is-out { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+.splash.is-leaving { pointer-events: none; }
+.sp-bg { position: absolute; inset: 0; background: #060509; }
+.sp-bg::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%);
 }
-.splash.is-out { opacity: 0; pointer-events: none; }
-.splash-flare {
-  position: absolute; left: 50%; top: 50%;
-  width: 70vmax; height: 70vmax; margin: -35vmax 0 0 -35vmax;
+.sp-glow {
+  position: absolute; left: 0; top: 0;
+  width: 64vmax; height: 64vmax; margin: -32vmax 0 0 -32vmax;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(242,239,233,.16), rgba(242,239,233,.05) 45%, transparent 72%);
+  background: radial-gradient(closest-side, rgba(167,139,250,.22), rgba(139,92,246,.08) 42%, transparent 72%);
   opacity: 0; pointer-events: none;
 }
-.splash-inner {
-  position: relative;
-  display: flex; flex-direction: column; align-items: center; gap: clamp(1rem, 2.4vh, 1.6rem);
+.sp-stage {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(1.4rem, 3.6vh, 2.6rem);
 }
-.splash-logo { width: clamp(120px, 17vw, 210px); overflow: visible; will-change: transform; }
-.splash-w {
-  fill: none; stroke-width: 17; stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 210 400; stroke-dashoffset: 230;
+.sp-lock { display: block; overflow: visible; width: min(78vw, 980px); height: auto; }
+.sp-w {
+  fill: none; stroke: url(#spShine); stroke-width: 17;
+  stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0;                          /* invisible hasta que GSAP lo toma */
 }
-.sw-main { stroke: url(#spShine); animation: drawW 1.1s var(--ease-out) .15s forwards; }
-.sw-echo { stroke: #F2EFE9; opacity: 0; }
-@keyframes drawW { to { stroke-dashoffset: 0; } }
-.splash-star {
-  fill: #C4B5FD;
-  transform-origin: 103px 19px;
-  transform: scale(0);
-  animation: popStar .5s var(--ease-bounce) 1.05s forwards;
-  filter: drop-shadow(0 0 4px rgba(196,181,253,.9));
+.splash.is-ready .sp-w { opacity: 1; }
+.sp-ebia text { fill: url(#spShine); font-family: var(--disp); font-weight: 700; }
+.sp-pen { fill: url(#spPen); opacity: 0; }
+.sp-ring { fill: none; stroke: #C4B5FD; stroke-width: 1.2; opacity: 0; }
+.sp-star { fill: url(#spStarG); opacity: 0; }
+.sp-tag {
+  margin: 0; display: flex; align-items: center; flex-wrap: wrap; justify-content: center;
+  font-family: var(--mono); font-size: clamp(.62rem, .9vw, .82rem);
+  letter-spacing: .32em; text-transform: uppercase; color: rgba(242,239,233,.78);
+  padding: 0 1.2rem; row-gap: .5rem;
 }
-@keyframes popStar { to { transform: scale(1); } }
-.splash-word {
-  display: flex;
-  font-family: var(--disp);
-  font-weight: 700;
-  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
-  letter-spacing: -0.03em;
-  color: #F2EFE9;
-  opacity: 0;
-  animation: splashWord .6s var(--ease-out) 1.15s forwards;
-}
-.splash-word span { display: inline-block; }
-@keyframes splashWord { to { opacity: 1; } }
-/* con GSAP la coreografía la lleva JS */
-.splash.is-gsap .splash-w,
-.splash.is-gsap .splash-star,
-.splash.is-gsap .splash-word { animation: none; }
-.splash.is-gsap .splash-word { opacity: 1; }
-.splash.is-gsap .splash-star { transform: none; transform-origin: 0 0; }
+.sp-tag span, .sp-tag i { display: inline-block; opacity: 0; }
+.sp-tag i { font-style: normal; color: #A78BFA; margin: 0 1.1em; letter-spacing: 0; }
+/* el logo del nav espera a que llegue la marca */
+html.intro-on .nav-logo, html.intro-on .nav-name { opacity: 0; }
 html.no-js .splash { display: none; }
 @media (prefers-reduced-motion: reduce) { .splash { display: none; } }
+@media (max-width: 640px) {
+  .sp-lock { width: 88vw; }
+  .sp-tag { font-size: .56rem; letter-spacing: .18em; }
+  .sp-tag i { margin: 0 .6em; }
+}
 
 /* =============================================================
    4. Cursor

@@ -43,76 +43,182 @@
   }
   function initSplash() {
     var splash = $("[data-splash]");
-    // sin intro si no hay movimiento o si la pestaña abrió en segundo plano
-    if (!splash || reduced || document.hidden) { hideSplash(); return; }
-    var gsap = window.gsap;
-    var loaded = document.readyState === "complete";
-    if (!loaded) window.addEventListener("load", function () { loaded = true; });
-    setTimeout(hideSplash, 6000); // seguridad JS adicional
-
-    // Respaldo sin GSAP: la animación CSS hace el trabajo
-    if (!gsap) {
-      var t0 = performance.now();
-      var done = function () { setTimeout(hideSplash, Math.max(0, 1600 - (performance.now() - t0))); };
-      if (loaded) done(); else window.addEventListener("load", done);
-      return;
+    var root = document.documentElement;
+    var announced = false;
+    function announce() {
+      if (announced) return;
+      announced = true;
+      window.__webiaIntroDone = true;
+      try { window.dispatchEvent(new Event("webia:intro-done")); } catch (e) {}
     }
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      root.classList.remove("intro-on");
+      announce();
+      hideSplash();
+    }
+    // sin intro: sin movimiento, pestaña en segundo plano o sin GSAP
+    if (!splash || reduced || document.hidden || !window.gsap) { finish(); return; }
 
-    splash.classList.add("is-gsap");
-    var logo   = $("[data-sp-logo]", splash);
-    var w      = $("[data-sp-w]", splash);
-    var echo1  = $(".sw-echo-1", splash);
-    var echo2  = $(".sw-echo-2", splash);
-    var star   = $("[data-sp-star]", splash);
-    var flare  = $("[data-sp-flare]", splash);
-    var shine  = $("#spShine", splash);
-    var wordEl = $("[data-sp-word]", splash);
-    var word   = $$("span", wordEl);
+    var gsap = window.gsap;
+    root.classList.add("intro-on");
+    var safety = setTimeout(finish, 11500);
 
-    // segunda visita en la sesión: misma intro, más rápida
+    // segunda visita en la sesión: misma intro, más ágil
     var seen = false;
     try { seen = sessionStorage.getItem("webia-intro") === "1"; sessionStorage.setItem("webia-intro", "1"); } catch (e) {}
+    var speed = seen ? 1.6 : 1;
 
-    wordEl.style.overflow = "hidden";
-    wordEl.style.padding = ".12em .05em";
-    gsap.set([w, echo1, echo2], { strokeDasharray: "210 400", strokeDashoffset: 230 });
-    gsap.set(echo1, { opacity: 0, x: -7, y: 5 });
-    gsap.set(echo2, { opacity: 0, x: -14, y: 10 });
-    gsap.set(star, { x: 0, y: 0, scale: 0, rotation: -220, svgOrigin: "103 19" });
-    gsap.set(word, { yPercent: 120 });
-    gsap.set(logo, { scale: 0.82, transformOrigin: "50% 50%" });
-    gsap.set(flare, { scale: 0.25, opacity: 0 });
+    // espera la tipografía (máx. 1.4 s) para medir "ebia" con la fuente real
+    var fontsP = (document.fonts && document.fonts.load)
+      ? document.fonts.load('700 100px "Space Grotesk"') : Promise.resolve();
+    Promise.race([fontsP, new Promise(function (r) { setTimeout(r, 1400); })])
+      .then(function () {
+        try { build(); } catch (e) { console.warn("[splash]", e); clearTimeout(safety); finish(); }
+      });
 
-    // 1) entrada: trazos en eco que se funden en la W, destello y palabra
-    var tl = gsap.timeline({ onComplete: exit });
-    tl.to(flare, { opacity: 1, scale: 1, duration: 1.1, ease: "power2.out" }, 0)
-      .to(echo2, { strokeDashoffset: 0, opacity: 0.12, duration: 0.6, ease: "expo.inOut" }, 0.04)
-      .to(echo1, { strokeDashoffset: 0, opacity: 0.28, duration: 0.66, ease: "expo.inOut" }, 0.11)
-      .to(w, { strokeDashoffset: 0, duration: 0.78, ease: "expo.inOut" }, 0.18)
-      .to(logo, { scale: 1, duration: 1.4, ease: "expo.out" }, 0.12)
-      .to([echo1, echo2], { x: 0, y: 0, duration: 0.55, ease: "expo.inOut" }, 0.62)
-      .to([echo1, echo2], { opacity: 0, duration: 0.25 }, 0.98)
-      .to(star, { scale: 1, rotation: 0, duration: 0.75, ease: "back.out(2.6)" }, 0.8)
-      .fromTo(shine, { attr: { x1: -90, x2: -30 } },
-                     { attr: { x1: 150, x2: 210 }, duration: 0.95, ease: "power2.inOut" }, 0.98)
-      .to(word, { yPercent: 0, duration: 0.85, ease: "expo.out", stagger: 0.055 }, 0.92)
-      .to({}, { duration: 0.3 });
-    if (seen) tl.timeScale(1.8);
+    function build() {
+      var NS = "http://www.w3.org/2000/svg";
+      var svg   = $("[data-sp-lock]", splash);
+      var bg    = $("[data-sp-bg]", splash);
+      var glow  = $("[data-sp-glow]", splash);
+      var flyG  = $("[data-sp-fly]", splash);
+      var w     = $("[data-sp-w]", splash);
+      var pen   = $("[data-sp-pen]", splash);
+      var ring  = $("[data-sp-ring]", splash);
+      var star  = $("[data-sp-star]", splash);
+      var ebiaG = $("[data-sp-ebia]", splash);
+      var clip  = $("[data-sp-clip]", splash);
+      var tags  = $$("[data-sp-tag] > *", splash);
+      var shine = $("#spShine", splash);
+      var wStops = $$("#spShine stop", splash);
+      var sStops = $$("#spStarG stop", splash);
 
-    // 2) salida: la cámara entra por el trazo de la W (marfil = fondo del sitio)
-    function exit() {
-      var waited = 0;
-      (function go() {
-        if (!loaded && waited < 2500) { waited += 100; setTimeout(go, 100); return; }
-        var ex = gsap.timeline();
-        ex.to(word, { yPercent: -120, duration: 0.45, ease: "power3.in", stagger: 0.03 }, 0)
-          .to(star, { scale: 0, rotation: 160, duration: 0.4, ease: "power3.in" }, 0)
-          .to(flare, { opacity: 0, duration: 0.4 }, 0)
-          // (49.5, 59) cae sobre el trazo central de la W
-          .to(logo, { scale: 160, duration: 1.05, ease: "expo.in", transformOrigin: "41.25% 59%" }, 0.1)
-          .call(hideSplash, null, 1.08);
-        if (seen) ex.timeScale(1.5);
-      })();
+      /* --- 1) "ebia" medida con la fuente real, como continuación de la W --- */
+      var ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = '700 100px "Space Grotesk", Inter, sans-serif';
+      var xh  = (ctx.measureText("x").actualBoundingBoxAscent || 49) / 100;
+      var asc = (ctx.measureText("b").actualBoundingBoxAscent || 70) / 100;
+      var BASE = 86;                 // línea base = pie de la W
+      var F = (BASE - 18) / xh;      // altura de x = cuerpo de la W
+      var track = -0.03 * F;
+      var x = 110;
+      var letters = [];
+      "ebia".split("").forEach(function (ch) {
+        var t = document.createElementNS(NS, "text");
+        t.setAttribute("x", x.toFixed(2));
+        t.setAttribute("y", BASE);
+        t.setAttribute("font-size", F.toFixed(2));
+        t.textContent = ch;
+        ebiaG.appendChild(t);
+        letters.push(t);
+        x += ctx.measureText(ch).width / 100 * F + track;
+      });
+      var endX = x - track;
+      var top = BASE - asc * F;
+
+      // encuadre: W + ebia + aire para la ✦
+      var vx = -14, vy = Math.min(2, top) - 16;
+      var vw = endX + 0.42 * F - vx, vh = 104 - vy;
+      svg.setAttribute("viewBox", [vx, vy, vw, vh].map(function (n) { return n.toFixed(2); }).join(" "));
+      var k = svg.getBoundingClientRect().width / vw;          // px por unidad
+      var centerW = ((vx + vw / 2) - 58) * k;                   // corrimiento para centrar sola la W
+
+      // ✦ junto a la "a" (como en el telón del hero) y su casa en la W
+      var STAR_HOME = { x: 103, y: 19 };
+      var starAt = { x: endX + 0.15 * F - STAR_HOME.x, y: top + 0.13 * F - STAR_HOME.y };
+      var starScale = (0.3 * F) / 30;
+
+      /* --- 2) trazo de la W con punta de luz --- */
+      var L = w.getTotalLength();
+      w.style.strokeDasharray = L + " " + (L + 80);
+      var prog = { v: 0 };
+      var pt = svg.createSVGPoint();
+      function draw() {
+        var off = (L + 22) * (1 - prog.v);
+        w.style.strokeDashoffset = off;
+        var p = w.getPointAtLength(Math.max(0, Math.min(L, L - off)));
+        pen.setAttribute("cx", p.x);
+        pen.setAttribute("cy", p.y);
+        var m = svg.getScreenCTM();
+        if (m) { pt.x = p.x; pt.y = p.y; var s = pt.matrixTransform(m); gsap.set(glow, { x: s.x, y: s.y }); }
+      }
+
+      gsap.set(svg, { x: centerW, scale: 1.12, transformOrigin: "50% 50%" });
+      gsap.set(star, { opacity: 0, scale: 0, rotation: -280, svgOrigin: STAR_HOME.x + " " + STAR_HOME.y,
+                       x: starAt.x + 0.9 * F, y: starAt.y - 0.7 * F });
+      gsap.set(letters, { opacity: 0, x: -0.3 * F });
+      gsap.set(tags, { opacity: 0, y: 8 });
+      gsap.set(glow, { opacity: 0, scale: 0.5 });
+      gsap.set(pen, { opacity: 0, attr: { r: 0 } });
+      draw();
+      splash.classList.add("is-ready");
+
+      /* --- 3) entrada --- */
+      var tl = gsap.timeline({ onComplete: exit });
+      tl.to(glow, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out" }, 0)
+        .to(svg, { scale: 1, duration: 4.8, ease: "power1.out" }, 0)
+        .to(pen, { opacity: 1, attr: { r: 15 }, duration: 0.4, ease: "back.out(2.2)" }, 0.3)
+        // la W se escribe
+        .to(prog, { v: 1, duration: 1.6, ease: "power2.inOut", onUpdate: draw }, 0.5)
+        // golpe al cerrar el trazo
+        .to(pen, { attr: { r: 40 }, opacity: 0, duration: 0.55, ease: "power2.out" }, 2.08)
+        .fromTo(ring, { attr: { r: 28 }, opacity: 0.75 },
+                      { attr: { r: 230 }, opacity: 0, duration: 1.3, ease: "expo.out", immediateRender: false }, 2.08)
+        .fromTo(w, { scale: 1.08 },
+                   { scale: 1, duration: 0.8, ease: "back.out(3)", svgOrigin: "58 54", immediateRender: false }, 2.08)
+        // "ebia" sale de la W y la marca se centra
+        .to(svg, { x: 0, duration: 1.05, ease: "expo.inOut" }, 2.45)
+        .to(clip, { attr: { width: endX - 106 + 0.2 * F }, duration: 1.05, ease: "expo.inOut" }, 2.45)
+        .to(letters, { opacity: 1, x: 0, duration: 0.95, ease: "expo.out", stagger: 0.075 }, 2.62)
+        .to(glow, { x: window.innerWidth / 2, y: window.innerHeight / 2, scale: 1.25, duration: 1.4, ease: "expo.inOut" }, 2.45)
+        // la ✦ llega a su lugar
+        .to(star, { opacity: 1, scale: starScale, rotation: 0, x: starAt.x, y: starAt.y,
+                    duration: 1.05, ease: "expo.out" }, 3.35)
+        // un brillo recorre toda la marca
+        .fromTo(shine, { attr: { x1: vx - 260, x2: vx - 80 } },
+                       { attr: { x1: endX + 80, x2: endX + 260 }, duration: 1.35, ease: "power2.inOut" }, 3.5)
+        .to(tags, { opacity: 1, y: 0, duration: 0.8, stagger: 0.06, ease: "power2.out" }, 3.75)
+        .to({}, { duration: 0.6 });
+      tl.timeScale(speed);
+
+      /* --- 4) salida: "ebia" regresa a la W y la marca vuela a su lugar en el nav --- */
+      function exit() {
+        var ex = gsap.timeline({ onComplete: fly });
+        ex.to(tags, { opacity: 0, y: -6, duration: 0.35, stagger: 0.02, ease: "power2.in" }, 0)
+          .to(letters.slice().reverse(), { opacity: 0, x: -0.3 * F, duration: 0.5, stagger: 0.05, ease: "power3.in" }, 0.05)
+          .to(clip, { attr: { width: 0 }, duration: 0.75, ease: "expo.inOut" }, 0.1)
+          .to(star, { x: 0, y: 0, scale: 1, rotation: 180, duration: 0.85, ease: "expo.inOut" }, 0.12)
+          .to(svg, { x: centerW, duration: 0.85, ease: "expo.inOut" }, 0.12);
+        ex.timeScale(speed);
+      }
+
+      function fly() {
+        var navLogo = $(".nav-logo");
+        var navName = $(".nav-name");
+        var m = svg.getScreenCTM();
+        if (!navLogo || !m) { clearTimeout(safety); finish(); return; }
+        var r = navLogo.getBoundingClientRect();
+        var inv = m.inverse();
+        pt.x = r.left; pt.y = r.top;   var a = pt.matrixTransform(inv);
+        pt.x = r.right; pt.y = r.bottom; var b = pt.matrixTransform(inv);
+        var sc = (b.x - a.x) / 120;
+
+        splash.classList.add("is-leaving");
+        announce();   // el hero empieza mientras sube el telón
+        var fl = gsap.timeline({ onComplete: function () { clearTimeout(safety); finish(); } });
+        fl.to(flyG, { x: a.x, y: a.y, scale: sc, svgOrigin: "0 0", duration: 1.15, ease: "expo.inOut" }, 0)
+          .fromTo(bg, { clipPath: "inset(0% 0% 0% 0%)" },
+                      { clipPath: "inset(0% 0% 100% 0%)", duration: 1.05, ease: "expo.inOut" }, 0.08)
+          .to(glow, { opacity: 0, duration: 0.6 }, 0)
+          .to(wStops, { stopColor: "#4B3BF0", duration: 0.5, ease: "power1.inOut" }, 0.45)
+          .to(sStops, { stopColor: "#9B30D9", duration: 0.5, ease: "power1.inOut" }, 0.45);
+        if (navName) fl.fromTo(navName, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out",
+                                         clearProps: "opacity,transform" }, 0.85);
+        fl.timeScale(speed);
+      }
     }
   }
 

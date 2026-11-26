@@ -3,36 +3,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Webia — Sistemas, chatbots y webs con IA</title>
+  <script>
+    // Antes del primer pintado: con JS la intro tapa la página desde el cuadro 1
+    // y se cancela la transición entre páginas (la intro hace ese papel).
+    document.documentElement.classList.replace("no-js", "js");
+    window.addEventListener("pagereveal", function (e) {
+      if (e.viewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        try { e.viewTransition.skipTransition(); } catch (err) {}
+      }
+    });
+  </script>
   <meta name="description" content="Estudio mexicano de automatización con IA: sistemas a medida, agentes y chatbots, páginas web que venden y contenido generado con inteligencia artificial.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-  <link rel="stylesheet" href="styles.css?v=20261126a">
+  <link rel="stylesheet" href="styles.css?v=20261126b">
 
-  <link rel="stylesheet" href="find.css?v=20261126a">
+  <link rel="stylesheet" href="find.css?v=20261126b">
   </head>
 <body>
   <a class="skip-link" href="#main">Saltar al contenido</a>
   <div class="scroll-bar" data-scroll-bar="" aria-hidden="true"><i></i></div>
 
   <div class="splash" data-splash="" aria-hidden="true">
-    <div class="splash-flare" data-sp-flare=""></div>
-    <div class="splash-inner">
-      <svg class="splash-logo" data-sp-logo="" viewBox="0 0 120 100" overflow="visible">
+    <div class="sp-bg" data-sp-bg=""></div>
+    <div class="sp-glow" data-sp-glow=""></div>
+    <div class="sp-stage">
+      <svg class="sp-lock" data-sp-lock="" viewBox="-20 -20 160 130" overflow="visible">
         <defs>
-          <linearGradient id="spShine" gradientUnits="userSpaceOnUse" x1="-90" y1="0" x2="-30" y2="0">
-            <stop offset="0" stop-color="#F2EFE9"></stop>
-            <stop offset=".5" stop-color="#FFFFFF"></stop>
-            <stop offset="1" stop-color="#F2EFE9"></stop>
+          <linearGradient id="spShine" gradientUnits="userSpaceOnUse" x1="-400" y1="0" x2="-200" y2="0">
+            <stop class="sp-c" offset="0" stop-color="#F2EFE9"></stop>
+            <stop class="sp-c sp-c-hi" offset=".5" stop-color="#FFFFFF"></stop>
+            <stop class="sp-c" offset="1" stop-color="#F2EFE9"></stop>
           </linearGradient>
+          <radialGradient id="spPen">
+            <stop offset="0" stop-color="#FFFFFF"></stop>
+            <stop offset=".25" stop-color="#E9E4FF" stop-opacity=".9"></stop>
+            <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"></stop>
+          </radialGradient>
+          <radialGradient id="spStarG" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#FFFFFF"></stop>
+            <stop offset=".6" stop-color="#DDD6FE"></stop>
+            <stop offset="1" stop-color="#A78BFA"></stop>
+          </radialGradient>
+          <clipPath id="spEbiaClip"><rect data-sp-clip="" x="108" y="-200" width="0" height="500"></rect></clipPath>
         </defs>
-        <path class="splash-w sw-echo sw-echo-2" d="M16 26 L39 79 L60 39 L81 79 L100 31"></path>
-        <path class="splash-w sw-echo sw-echo-1" d="M16 26 L39 79 L60 39 L81 79 L100 31"></path>
-        <path class="splash-w sw-main" data-sp-w="" d="M16 26 L39 79 L60 39 L81 79 L100 31"></path>
-        <path class="splash-star" data-sp-star="" d="M103 4 L107.5 14.5 L118 19 L107.5 23.5 L103 34 L98.5 23.5 L88 19 L98.5 14.5 Z"></path>
+        <circle class="sp-ring" data-sp-ring="" cx="60" cy="54" r="0"></circle>
+        <g class="sp-ebia" clip-path="url(#spEbiaClip)" data-sp-ebia=""></g>
+        <g data-sp-fly="">
+          <path class="sp-w" data-sp-w="" d="M16 26 L39 79 L60 39 L81 79 L100 31"></path>
+          <path class="sp-star" data-sp-star="" d="M103 4 L107.5 14.5 L118 19 L107.5 23.5 L103 34 L98.5 23.5 L88 19 L98.5 14.5 Z"></path>
+        </g>
+        <circle class="sp-pen" data-sp-pen="" cx="16" cy="26" r="16"></circle>
       </svg>
-      <span class="splash-word" data-sp-word=""><span>w</span><span>e</span><span>b</span><span>i</span><span>a</span></span>
+      <p class="sp-tag" data-sp-tag=""><span>Sistemas</span><i>✦</i><span>Chatbots</span><i>✦</i><span>Webs</span><i>✦</i><span>Automatización</span></p>
     </div>
   </div>
 
@@ -581,11 +606,11 @@
   <script defer="" src="gsap.min.js"></script>
   <script defer="" src="ScrollTrigger.min.js"></script>
   <script defer="" src="manifest.js?v=20260930a"></script>
-  <script defer="" src="main.js?v=20261126a"></script>
+  <script defer="" src="main.js?v=20261126b"></script>
 
 
 
 
 <script defer="" src="lenis.min.js?v=20261001c"></script>
-<script defer="" src="find.js?v=20261126a"></script>
+<script defer="" src="find.js?v=20261126b"></script>
 </body></html>
