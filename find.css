@@ -7,6 +7,9 @@
 /* ---------- 0. SMOOTH SCROLL (Lenis) --------------------- */
 html.lenis, html.lenis body{ height:auto; }
 html.lenis{ scroll-behavior:auto !important; }
+/* sin Lenis (celular) el scroll suave de CSS hace que ScrollTrigger mida mal los pins
+   al refrescar; los anclas ya se desplazan suave desde JS (main.js initSmoothAnchors) */
+html.js{ scroll-behavior:auto; }
 .lenis.lenis-stopped{ overflow:clip; }
 .lenis.lenis-smooth iframe{ pointer-events:none; }
 
@@ -346,104 +349,45 @@ html.lenis{ scroll-behavior:auto !important; }
 }
 @keyframes hvTick{ 0%{transform:scaleY(0)} 45%{transform:scaleY(1)} 100%{transform:scaleY(0);transform-origin:bottom} }
 
-/* ---------- 3. TELÓN DE MARCA ---------------------------- */
+/* ---------- 3. PORTAL ✦ + LISTONES ---------------------- */
+/* la ✦ se abre (clip-path en px, ver find.js) y adentro se cruzan dos listones */
 .hv-curtain{
   position:absolute; inset:0; z-index:5; pointer-events:none; overflow:hidden;
-  background:#040306;
-  clip-path:inset(100% 0 0 0);
+  background:#060509; visibility:hidden;
 }
-.hv-brand{ position:absolute; inset:0; isolation:isolate; will-change:transform; }
-
-/* relleno vivo que se ve a través de las letras */
-.hv-fill{
-  position:absolute; inset:-9%; will-change:transform;
+.hv-brand{ position:absolute; inset:0; will-change:transform; }
+.hv-portal-glow{
+  position:absolute; inset:0; opacity:0;
   background:
-    radial-gradient(40% 60% at 22% 30%, #6C5CFF 0%, transparent 62%),
-    radial-gradient(45% 55% at 78% 22%, #C04BFF 0%, transparent 62%),
-    radial-gradient(50% 60% at 62% 82%, #FF7AB6 0%, transparent 60%),
-    linear-gradient(120deg,#4B3BF0,#9B30D9);
+    radial-gradient(55% 50% at 50% 54%, rgba(75,59,240,.32), rgba(155,48,217,.1) 48%, transparent 76%),
+    radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0,0,0,.6) 100%);
 }
-.hv-fill img{ width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.04); }
-.hv-curtain.is-live .hv-fill img{ animation:hvDrift 12s ease-in-out infinite alternate; }
-@keyframes hvDrift{
-  from{ transform:scale(1.04) rotate(-1.2deg) translate3d(-1%,0,0); }
-  to  { transform:scale(1.13) rotate(1.6deg)  translate3d(1.5%,-1%,0); }
-}
-
-/* capa que "recorta": negro con letras blancas en multiply */
-.hv-knock,.hv-over{
-  position:absolute; inset:0;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:clamp(1.3rem,3.2vh,2.4rem);
-}
-.hv-knock{ background:#040306; color:#fff; mix-blend-mode:multiply; }
-.hv-over{ z-index:2; }
-.hv-anchor{ position:relative; display:inline-block; will-change:transform; }
-.hv-word{
-  display:flex; white-space:nowrap;
+.hv-ribbons{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+.hv-rb-band,.hv-rb-shadow{ fill:none; stroke-width:150; stroke-linecap:butt; }
+.hv-rb-shadow{ stroke:#000; opacity:.5; transform:translateY(22px); }
+.hv-rb-a .hv-rb-band{ stroke:#F2EFE9; }
+.hv-rb-b .hv-rb-band{ stroke:#4B3BF0; }
+.hv-rb-text{
   font-family:"Space Grotesk",Inter,sans-serif; font-weight:700;
-  font-size:clamp(5.5rem,23vw,24rem); line-height:.84; letter-spacing:-.055em;
+  font-size:104px; letter-spacing:-.01em;
 }
-.hv-l{ display:inline-block; overflow:hidden; padding:.15em .02em .07em; margin:-.15em -.02em -.07em; }
-.hv-l > span{ display:inline-block; will-change:transform; }
-.hv-word-ghost{ visibility:hidden; }
+.hv-rb-a .hv-rb-text{ fill:#17141F; }
+.hv-rb-b .hv-rb-text{ fill:#F2EFE9; }
 
-/* destello ✦ del logo */
-.hv-spark{
-  position:absolute; top:.01em; right:-.29em;
-  width:.3em; height:.3em; font-size:clamp(5.5rem,23vw,24rem);
-  overflow:visible; will-change:transform,opacity;
-  filter:drop-shadow(0 0 .06em rgba(196,181,253,.9)) drop-shadow(0 0 .18em rgba(155,48,217,.6));
+/* borde de luz de la ✦ mientras se abre */
+.hv-star-edge{
+  position:absolute; inset:0; width:100%; height:100%;
+  z-index:6; pointer-events:none; overflow:visible; opacity:0;
 }
-
-/* tagline */
-.hv-tag{
-  margin:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
-  font-family:var(--mono,monospace); font-size:clamp(.7rem,.95vw,.9rem);
-  letter-spacing:.24em; text-transform:uppercase; color:rgba(242,239,233,.88);
-  row-gap:.6rem; padding:0 1.2rem;
-}
-.hv-tag span{ display:inline-block; will-change:transform,opacity; }
-.hv-tag span + span::before{ content:"✦"; color:#A78BFA; margin:0 1.05em; letter-spacing:0; }
-.hv-knock .hv-tag{ visibility:hidden; }
-
-/* línea láser que barre el borde del telón */
-.hv-edge{
-  position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0;
-  will-change:transform,opacity;
-}
-.hv-edge::before{
-  content:""; position:absolute; left:0; right:0; top:-1px; height:2px;
-  background:linear-gradient(90deg,transparent 0%,#4B3BF0 18%,#C4B5FD 50%,#9B30D9 82%,transparent 100%);
-  box-shadow:0 0 16px 2px rgba(155,48,217,.6), 0 0 70px 10px rgba(75,59,240,.32);
+.hv-star-edge polygon{
+  fill:none; stroke:#DDD6FE; stroke-width:2.5; stroke-linejoin:round;
+  filter:drop-shadow(0 0 6px rgba(167,139,250,.95)) drop-shadow(0 0 26px rgba(75,59,240,.7));
 }
 
-/* variantes del telón (find.js: ?telon=marfil | original) */
-.hv-curtain[data-telon="marfil"] .hv-fill img{ display:none; }
-
-/* marfil: letras del color del sitio con un brillo que las recorre */
-.hv-curtain[data-telon="marfil"] .hv-fill{
-  background:linear-gradient(180deg,#FBFAF7 0%,#F2EFE9 55%,#E4DED2 100%);
-}
-.hv-curtain[data-telon="marfil"] .hv-fill::after{
-  content:""; position:absolute; inset:0;
-  background:linear-gradient(104deg,transparent 38%,rgba(255,255,255,.95) 49%,rgba(196,181,253,.35) 52%,transparent 62%);
-  background-size:260% 100%; background-position:160% 0;
-  animation:hvSheen 4.8s cubic-bezier(.65,0,.35,1) infinite;
-  animation-play-state:paused;
-}
-.hv-curtain[data-telon="marfil"].is-live .hv-fill::after{ animation-play-state:running; }
-@keyframes hvSheen{ 0%{background-position:160% 0} 55%,100%{background-position:-60% 0} }
-
-/* en las variantes nuevas el único acento es el ✦ */
-.hv-curtain:not([data-telon="original"]) .hv-tag span + span::before{ color:rgba(242,239,233,.38); }
-
-/* telón en celular */
 @media (max-width:760px){
-  .hv-brand .hv-word, .hv-brand .hv-spark{ font-size:29vw; }
-  .hv-brand .hv-tag{ font-size:.6rem; letter-spacing:.14em; }
-  .hv-brand .hv-tag span + span::before{ margin:0 .55em; }
   .hero-v2 .hv-scroll{ display:none; }
+  .hv-rb-band,.hv-rb-shadow{ stroke-width:132; }
+  .hv-rb-text{ font-size:88px; }
 }
 
 /* ---------- 4. LOGOS DE CLIENTES A COLOR ----------------- */
@@ -607,7 +551,7 @@ html.lenis{ scroll-behavior:auto !important; }
 
 /* ---------- 7. REDUCED MOTION ---------------------------- */
 @media (prefers-reduced-motion:reduce){
-  .hv-curtain,.hv-edge{ display:none; }
+  .hv-curtain,.hv-star-edge{ display:none; }
   .svc-big .fill{ clip-path:inset(0 0 0 0); transition:none; }
   .hv-scroll::after{ animation:none; }
   .wk-float{ display:none; }

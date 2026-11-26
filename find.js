@@ -185,89 +185,105 @@
     // en celular la barra de direcciones cambia el alto: no recalcular por eso
     window.ScrollTrigger.config({ ignoreMobileResize: true });
 
-    var hint    = $(".hv-scroll");
-    var copy    = $("[data-hv-copy]");
-    var visual  = $("[data-hv-visual]");
-    var win     = $("[data-ui-win]");
-    var phone   = $("[data-ui-phone]");
-    var curtain = $("[data-hv-curtain]");
-    var edgeIn  = $("[data-hv-edge-in]");
-    var brand   = $(".hv-brand");
-    var fill    = $("[data-hv-fill]");
-    var letters = $$(".hv-knock .hv-l > span");
-    var spark   = $("[data-hv-spark]");
-    var tags    = $$(".hv-over .hv-tag span");
-    var nav     = $(".nav");
-    if (!copy || !visual || !curtain || !brand || !letters.length) return;
+    var hint     = $(".hv-scroll");
+    var copy     = $("[data-hv-copy]");
+    var visual   = $("[data-hv-visual]");
+    var win      = $("[data-ui-win]");
+    var phone    = $("[data-ui-phone]");
+    var curtain  = $("[data-hv-curtain]");
+    var brand    = $(".hv-brand");
+    var glowP    = $(".hv-portal-glow");
+    var edge     = $("[data-hv-star-edge]");
+    var edgeLine = $("[data-hv-star-line]");
+    var rbA      = $("[data-hv-rb-a]");
+    var rbB      = $("[data-hv-rb-b]");
+    var tpA      = $("[data-hv-tp-a]");
+    var tpB      = $("[data-hv-tp-b]");
+    var nav      = $(".nav");
+    if (!copy || !visual || !curtain || !brand || !rbA || !rbB || !tpA || !tpB) return;
 
-    var isLive = false, isDark = false;
-    function setLive(v) { if (v !== isLive) { isLive = v; curtain.classList.toggle("is-live", v); } }
+    var isDark = false;
     function setDark(v) { if (v !== isDark) { isDark = v; if (nav) nav.classList.toggle("nav--dark", v); } }
 
-    // 1) escena fijada: producto → telón → "webia"
+    /* ✦ portal: la estrella de la marca se abre desde el centro hasta llenar la pantalla.
+       Puntos en px (no %) para que la estrella no se deforme en pantallas anchas o en celular. */
+    var portal = { p: 0 };
+    function starPts(p) {
+      var W = curtain.clientWidth, H = curtain.clientHeight;
+      var cx = W / 2, cy = H * 0.54;
+      var a = 2 + 1.7 * Math.max(W, H) * Math.pow(p, 1.25);   // puntas
+      var q = Math.pow(p, 2.4);                               // las cinturas llegan tarde: sigue siendo ✦
+      var r = a * 0.3 * 0.7071;
+      function waist(sx, sy) {
+        var x0 = cx + sx * r, y0 = cy + sy * r;
+        var tx = sx > 0 ? W : 0, ty = sy > 0 ? H : 0;
+        return [x0 + (tx - x0) * q, y0 + (ty - y0) * q];
+      }
+      return [[cx, cy - a], waist(1, -1), [cx + a, cy], waist(1, 1),
+              [cx, cy + a], waist(-1, 1), [cx - a, cy], waist(-1, -1)];
+    }
+    function applyPortal() {
+      var p = portal.p;
+      curtain.style.visibility = p <= 0.001 ? "hidden" : "visible";
+      if (p >= 0.999) {
+        curtain.style.clipPath = "none";
+        if (edge) edge.style.opacity = 0;
+        return;
+      }
+      var pts = starPts(p);
+      curtain.style.clipPath = "polygon(" + pts.map(function (v) {
+        return v[0].toFixed(1) + "px " + v[1].toFixed(1) + "px";
+      }).join(",") + ")";
+      if (edgeLine) edgeLine.setAttribute("points", pts.map(function (v) {
+        return v[0].toFixed(1) + "," + v[1].toFixed(1);
+      }).join(" "));
+      if (edge) edge.style.opacity = p <= 0.001 ? 0 : Math.min(1, (1 - p) * 2.5);
+    }
+
+    // 1) escena fijada: producto → ✦ portal → listones cruzados
     var tl = gsap.timeline({
       defaults: { ease: "none" },
       scrollTrigger: {
         trigger: pin,
         start: "top top",
-        end: "+=170%",
+        end: "+=230%",
         pin: true,
         scrub: window.__lenis ? 0.45 : 0.7,
         anticipatePin: 1,
-        invalidateOnRefresh: true
+        invalidateOnRefresh: true,
+        onRefresh: applyPortal
       }
     });
 
     var desk = window.matchMedia("(min-width: 1024px)").matches;
+    gsap.set([rbA, rbB], { svgOrigin: "800 450" });
     tl.to(hint, { opacity: 0, duration: 0.05 }, 0)
-      .to(copy, { yPercent: -22, opacity: 0, ease: "power2.in", duration: 0.3 }, 0)
-      .to(visual, { yPercent: desk ? -4 : -6, duration: 0.5 }, 0);
-    if (win && desk) tl.fromTo(win, { rotationX: 6 }, { rotationX: 0, duration: 0.34 }, 0);
+      .to(copy, { yPercent: -22, opacity: 0, ease: "power2.in", duration: 0.25 }, 0)
+      .to(visual, { scale: 0.9, yPercent: desk ? -2 : -4, ease: "power1.inOut", duration: 0.45 }, 0);
+    if (win && desk) tl.fromTo(win, { rotationX: 6 }, { rotationX: 0, duration: 0.3 }, 0);
     if (phone) tl.to(phone, { yPercent: desk ? -8 : -6, duration: 0.42 }, 0);
 
-    // estilo del telón: ?telon=marfil (default) | original
-    var telon = "marfil";
-    try {
-      var q = new URLSearchParams(window.location.search).get("telon");
-      if (q && /^(marfil|original)$/.test(q)) telon = q;
-    } catch (e) {}
-    curtain.setAttribute("data-telon", telon);
-
-    if (telon === "original") {
-      // barrido de abajo hacia arriba con línea láser
-      tl.fromTo(curtain, { clipPath: "inset(100% 0% 0% 0%)" },
-                         { clipPath: "inset(0% 0% 0% 0%)", ease: "power2.inOut", duration: 0.3 }, 0.18)
-        .fromTo(edgeIn, { yPercent: 100 }, { yPercent: 0, ease: "power2.inOut", duration: 0.3 }, 0.18)
-        .fromTo(edgeIn, { opacity: 0 }, { opacity: 1, duration: 0.03 }, 0.18)
-        .to(edgeIn, { opacity: 0, duration: 0.05 }, 0.45)
-        .fromTo(letters, { yPercent: 118 },
-                         { yPercent: 0, ease: "power3.out", duration: 0.2, stagger: 0.04 }, 0.32);
-    } else {
-      // el producto se vuelve una tarjeta negra que crece hasta llenar la pantalla
-      // y la cámara "aterriza" sobre la palabra
-      tl.fromTo(curtain, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.04 }, 0.16)
-        .fromTo(curtain, { clipPath: "inset(34% 30% 26% 30% round 36px)" },
-                         { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "expo.inOut", duration: 0.36 }, 0.16)
-        .fromTo(brand, { scale: 1.32 }, { scale: 1, ease: "expo.out", duration: 0.5 }, 0.24)
-        .fromTo(letters, { yPercent: 118, rotation: 7 },
-                         { yPercent: 0, rotation: 0, ease: "expo.out", duration: 0.26, stagger: 0.035 }, 0.3);
-    }
-    tl.set(visual, { opacity: 0 }, 0.5)
-      .fromTo(fill, { scale: 1.24, xPercent: -5 }, { scale: 1, xPercent: 5, duration: 0.82 }, 0.18)
-      .fromTo(spark, { scale: 0, rotation: -140, opacity: 0, transformOrigin: "50% 50%" },
-                     { scale: 1, rotation: 0, opacity: 1, ease: "back.out(2.2)", duration: 0.14 }, 0.56)
-      .fromTo(tags, { opacity: 0, y: 14 },
-                    { opacity: 1, y: 0, ease: "power2.out", duration: 0.12, stagger: 0.03 }, 0.6)
-      .fromTo(brand, { scale: 1 }, { scale: 1.03, duration: 0.25, immediateRender: false }, 0.75);
+    tl.to(portal, { p: 1, duration: 0.42, ease: "power2.in", onUpdate: applyPortal }, 0.1)
+      .set(visual, { opacity: 0 }, 0.53)
+      .fromTo(brand, { scale: 1.12 }, { scale: 1, ease: "power2.out", duration: 0.6 }, 0.1)
+      .fromTo(glowP, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2)
+      // los listones entran girando y se cruzan
+      .fromTo(rbB, { rotation: -18, y: 380 },
+                   { rotation: 0, y: 0, ease: "power3.out", duration: 0.34 }, 0.3)
+      .fromTo(rbA, { rotation: 18, y: -380 },
+                   { rotation: 0, y: 0, ease: "power3.out", duration: 0.34 }, 0.36)
+      // el texto corre sobre cada curva, en sentidos opuestos
+      .fromTo(tpA, { attr: { startOffset: -3400 } }, { attr: { startOffset: -1200 }, duration: 0.8 }, 0.3)
+      .fromTo(tpB, { attr: { startOffset: -1200 } }, { attr: { startOffset: -3400 }, duration: 0.8 }, 0.3);
+    applyPortal();
 
     var st = tl.scrollTrigger;
 
-    // 2) sin hueco: al soltarse, el bloque oscuro sube como una sección más
-    //    y el contenido entra directo. La palabra se queda un poquito atrás (profundidad).
-    gsap.fromTo(brand, { y: 0, opacity: 1 }, {
+    // 2) al soltarse, el bloque oscuro sube como una sección más; los listones se quedan un poco atrás
+    gsap.fromTo(brand, { y: 0 }, {
       y: function () { return window.innerHeight * 0.3; },
-      opacity: 0.25,
       ease: "none",
+      immediateRender: false,
       scrollTrigger: {
         start: function () { return st.end; },
         end: function () { return st.end + window.innerHeight; },
@@ -276,19 +292,17 @@
       }
     });
 
-    // 3) nav oscuro y animación del relleno mientras el bloque oscuro esté en pantalla
+    // 3) nav oscuro mientras el bloque oscuro esté en pantalla
     window.ScrollTrigger.create({
       start: function () { return st.start; },
       end: function () { return st.end + window.innerHeight - 72; },
       invalidateOnRefresh: true,
       onUpdate: function (self) {
-        var y = self.scroll() - st.start;
         var D = st.end - st.start;
-        setLive(y > D * 0.12);
-        setDark(y > D * 0.4);
+        setDark(self.scroll() - st.start > D * 0.3);
       },
-      onLeave: function () { setLive(false); setDark(false); },
-      onLeaveBack: function () { setLive(false); setDark(false); }
+      onLeave: function () { setDark(false); },
+      onLeaveBack: function () { setDark(false); }
     });
   }
 
@@ -392,7 +406,9 @@
         var size = Math.floor(base * ratio * 0.97);
         heads.forEach(function (h) { h.style.fontSize = size + "px"; });
       }
-      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+      if (window.ScrollTrigger && !window.ScrollTrigger.getAll().some(function (st) { return st.pin && st.isActive; })) {
+        window.ScrollTrigger.refresh();
+      }
     }
     var t = 0, lastW = window.innerWidth;
     function later() {
@@ -409,7 +425,14 @@
   function initRefresh() {
     if (!window.ScrollTrigger) return;
     var t = 0;
-    function later() { clearTimeout(t); t = setTimeout(function () { window.ScrollTrigger.refresh(); }, 120); }
+    // refrescar en medio de una escena fijada (p. ej. al cargar logos lazy en celular)
+    // descuadra el pin: se pospone hasta que ninguna escena esté fijada
+    function refreshWhenFree() {
+      var pinned = window.ScrollTrigger.getAll().some(function (st) { return st.pin && st.isActive; });
+      if (pinned) { clearTimeout(t); t = setTimeout(refreshWhenFree, 400); return; }
+      window.ScrollTrigger.refresh();
+    }
+    function later() { clearTimeout(t); t = setTimeout(refreshWhenFree, 120); }
     window.addEventListener("load", later);
     $$("img").forEach(function (im) {
       if (!im.complete) im.addEventListener("load", later, { once: true });
