@@ -268,10 +268,10 @@
     // alternando izquierda→derecha / derecha→izquierda
     ribbons.forEach(function (rb, i) {
       var dir = rb.getAttribute("data-dir") === "-1" ? -1 : 1;
-      var tp = rb.querySelector("[data-hv-tp]");
-      tl.fromTo(rb, { x: -dir * 2000 }, { x: 0, ease: "power3.out", duration: 0.36 }, 0.28 + i * 0.045);
-      if (tp) tl.fromTo(tp, { attr: { startOffset: dir > 0 ? -3600 : -1200 } },
-                            { attr: { startOffset: dir > 0 ? -1200 : -3600 }, duration: 0.82 }, 0.28);
+      // cada listón es su propia capa: se mueve con transform (GPU), sin redibujar el SVG.
+      // Entra desde fuera de pantalla y sigue corriendo despacio (unidades: largo total 7200).
+      tl.fromTo(rb, { xPercent: -dir * 62.5 }, { xPercent: dir * 8.3, ease: "power2.out", duration: 0.78 },
+                0.26 + i * 0.04);
     });
     applyPortal();
 

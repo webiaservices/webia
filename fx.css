@@ -1,0 +1,133 @@
+/* ============================================================
+   WEBIA — capa FX (efectos inspirados en Awwwards SOTD).
+   Se carga después de find.css. Todo degrada sin JS / con
+   prefers-reduced-motion.
+   ============================================================ */
+
+/* ---------- 1. HUD técnico (ref: Zirka) ------------------- */
+.fx-hud{
+  position:fixed; right:var(--gutter,5vw); bottom:1.2rem; z-index:940;
+  display:flex; align-items:center; gap:.9rem;
+  font-family:var(--mono,monospace); font-size:.62rem; letter-spacing:.14em;
+  text-transform:uppercase; color:#fff; mix-blend-mode:difference;
+  pointer-events:none; opacity:0; transition:opacity .6s ease;
+}
+html.fx-ready .fx-hud{ opacity:.82; }
+html.intro-on .fx-hud{ opacity:0; }
+.fx-hud b{ font-weight:500; }
+.fx-hud .fx-live{ display:inline-flex; align-items:center; gap:.45em; }
+.fx-hud .fx-live::before{
+  content:""; width:6px; height:6px; border-radius:50%; background:#fff;
+  animation:fxBlink 1.6s steps(2,end) infinite;
+}
+@keyframes fxBlink{ 50%{ opacity:.15; } }
+.fx-hud .fx-sep{ opacity:.45; }
+.fx-hud [data-fx-xy], .fx-hud [data-fx-pct], .fx-hud [data-fx-clock]{ font-variant-numeric:tabular-nums; }
+@media (max-width:760px), (hover:none){ .fx-hud .fx-xy-wrap{ display:none; } }
+@media (max-width:520px){ .fx-hud{ bottom:.8rem; font-size:.56rem; } }
+
+/* grano de película */
+.fx-grain{
+  position:fixed; inset:-50%; z-index:930; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:fxGrain .9s steps(5) infinite;
+}
+@keyframes fxGrain{
+  0%{transform:translate(0,0)} 20%{transform:translate(-4%,3%)} 40%{transform:translate(3%,-5%)}
+  60%{transform:translate(-2%,4%)} 80%{transform:translate(5%,-2%)} 100%{transform:translate(0,0)}
+}
+
+/* ---------- 2. Títulos con máscara por palabra (ref: Bulletproof) */
+.fx-mask .fxw{ display:inline-block; overflow:hidden; vertical-align:top; padding:.08em .02em .12em; margin:-.08em -.02em -.12em; }
+.fx-mask .fxw > *{
+  display:inline-block; transform:translate3d(0,108%,0) rotate(6deg); transform-origin:0 100%;
+  transition:transform 1.05s cubic-bezier(.16,1,.3,1);
+  transition-delay:calc(var(--i,0) * 55ms);
+}
+.fx-mask.fx-in .fxw > *{ transform:none; }
+
+/* kicker que se "decodifica" (ref: Auge) */
+.fx-scramble{ font-variant-numeric:tabular-nums; }
+
+/* ---------- 3. Tarjeta → pantalla completa (ref: Bulletproof / Polpharma) */
+.fx-zoom{ background:var(--bg,#F2EFE9); padding:0; }
+.fx-zoom-pin{ position:relative; height:100vh; height:100svh; overflow:hidden; }
+.fx-zoom-frame{
+  position:absolute; inset:0; overflow:hidden;
+  clip-path:inset(26% 30% 26% 30% round 26px);
+  will-change:clip-path;
+}
+.fx-zoom-frame img{
+  width:100%; height:100%; object-fit:cover; object-position:top center; display:block;
+  transform:scale(1.35); transform-origin:50% 30%; will-change:transform;
+}
+.fx-zoom-scrim{
+  position:absolute; inset:0; opacity:0;
+  background:linear-gradient(180deg, rgba(6,5,9,.15) 0%, rgba(6,5,9,.35) 45%, rgba(6,5,9,.88) 100%);
+}
+.fx-zoom-copy{
+  position:absolute; left:var(--gutter,5vw); right:var(--gutter,5vw); bottom:clamp(2rem,8vh,5rem);
+  color:#F2EFE9; pointer-events:none;
+}
+.fx-zoom-k{
+  margin:0 0 .9rem; font-family:var(--mono,monospace); font-size:.72rem; letter-spacing:.24em; text-transform:uppercase;
+  opacity:0;
+}
+.fx-zoom-h{
+  margin:0; font-family:var(--disp,"Space Grotesk",sans-serif); font-weight:700;
+  font-size:clamp(2.4rem,7.4vw,7.2rem); line-height:.95; letter-spacing:-.04em;
+}
+.fx-zoom-h .fxw{ display:inline-block; overflow:hidden; vertical-align:top; padding:.06em .02em .1em; margin:-.06em -.02em -.1em; }
+.fx-zoom-h .fxw > *{ display:inline-block; }
+
+/* ---------- 4. Galería horizontal de proyectos (ref: Auge) */
+.fx-gal{ position:relative; margin:clamp(1.5rem,4vw,3rem) 0 clamp(2.5rem,6vw,4.5rem); }
+.fx-gal-track{
+  display:flex; gap:clamp(1rem,2vw,1.6rem);
+  padding:0 var(--gutter,5vw);
+  will-change:transform;
+}
+.fx-card{
+  flex:0 0 auto; width:clamp(260px,28vw,440px);
+  color:inherit; text-decoration:none; display:block;
+}
+.fx-card figure{ margin:0; }
+.fx-card-img{
+  aspect-ratio:16/10; overflow:hidden; border-radius:18px; background:#e7e2d8;
+  box-shadow:0 30px 60px -34px rgba(23,20,31,.45);
+}
+.fx-card-img img{
+  width:100%; height:100%; object-fit:cover; object-position:top center; display:block;
+  transform:scale(1.08); transition:transform 1s cubic-bezier(.16,1,.3,1);
+}
+.fx-card:hover .fx-card-img img{ transform:scale(1.14); }
+.fx-card figcaption{
+  display:flex; align-items:baseline; gap:.7rem; margin-top:.9rem;
+  font-family:var(--disp,"Space Grotesk",sans-serif);
+}
+.fx-card-n{ font-family:var(--mono,monospace); font-size:.7rem; color:var(--ink-mute,#716C7E); }
+.fx-card b{ font-size:1.15rem; font-weight:600; }
+.fx-card i{
+  font-style:normal; margin-left:auto; font-family:var(--mono,monospace); font-size:.66rem;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--ink-mute,#716C7E);
+}
+/* en celular: carrusel nativo con snap */
+@media (max-width:900px), (hover:none){
+  .fx-gal{ overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+  .fx-gal::-webkit-scrollbar{ display:none; }
+  .fx-card{ scroll-snap-align:center; width:78vw; }
+}
+
+/* ---------- 5. Borde curvo al entrar a la sección oscura (ref: Auge) */
+.systems{ will-change:border-radius; }
+
+/* ---------- reducido / sin JS -------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  .fx-grain{ display:none; }
+  .fx-mask .fxw > *{ transform:none; transition:none; }
+  .fx-zoom-frame{ clip-path:none; }
+  .fx-zoom-frame img{ transform:none; }
+  .fx-zoom-scrim, .fx-zoom-k{ opacity:1; }
+}
+html.no-js .fx-zoom-frame{ clip-path:none; }
+html.no-js .fx-zoom-scrim, html.no-js .fx-zoom-k{ opacity:1; }
