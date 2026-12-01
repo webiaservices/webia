@@ -182,6 +182,28 @@
     if (!pin) return;
     var frame = $("[data-fx-frame]", pin), img = $("[data-fx-zimg]", pin);
     var scrim = $(".fx-zoom-scrim", pin), k = $(".fx-zoom-k", pin), h = $(".fx-zoom-h", pin);
+
+    // en vez de una captura difícil de leer, el mismo panel del hero
+    // (ventas, pedidos, horas ahorradas, automatizaciones): se entiende a la primera
+    var src = $("[data-ui-win]");
+    if (src && frame) {
+      var ui = src.cloneNode(true);
+      ui.removeAttribute("data-ui-win");
+      $$("*", ui).forEach(function (el) {
+        Array.prototype.slice.call(el.attributes).forEach(function (a) {
+          if (/^data-ui/.test(a.name)) el.removeAttribute(a.name);
+          if (a.name === "id") el.setAttribute("id", a.value + "Z");
+          else if (/url\(#/.test(a.value)) el.setAttribute(a.name, a.value.replace(/url\(#([^)]+)\)/g, "url(#$1Z)"));
+        });
+      });
+      var wrap = document.createElement("div");
+      wrap.className = "fx-zoom-ui";
+      wrap.setAttribute("aria-hidden", "true");
+      wrap.appendChild(ui);
+      frame.insertBefore(wrap, frame.firstChild);
+      if (img) img.remove();
+      img = wrap;
+    }
     var words = splitWords(h);
     if (reduce || !hasST()) return;
     var gsap = window.gsap;
@@ -241,6 +263,88 @@
     });
   }
 
+  /* ---------- 8. Palabras que se escriben (ref: Wix Studio Agency) ----
+     El contorno de cada letra se traza como a mano, letra por letra,
+     y después se rellena con el degradado de la marca. */
+  function initWriteOn() {
+    var heads = $$(".svc-big");
+    if (!heads.length || reduce || !("IntersectionObserver" in window)) return;
+    var NS = "http://www.w3.org/2000/svg";
+
+    function build(h, k) {
+      var base = $(".base", h);
+      if (!base) return;
+      var old = $(".svc-write", h);
+      if (old) old.remove();
+      var word = base.textContent;
+      // marcador en la línea base para alinear el SVG con el texto original
+      var mark = document.createElement("span");
+      mark.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+      h.insertBefore(mark, h.firstChild);
+      var y = mark.getBoundingClientRect().top - h.getBoundingClientRect().top;
+      var x0 = base.getBoundingClientRect().left - h.getBoundingClientRect().left;
+      h.removeChild(mark);
+
+      var svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("class", "svc-write");
+      svg.setAttribute("aria-hidden", "true");
+      var gid = "swG" + k;
+      var w = base.getBoundingClientRect().width || 600;
+      svg.innerHTML =
+        '<defs><linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse" x1="' + x0 + '" y1="0" x2="' + (x0 + w) + '" y2="0">' +
+        '<stop offset="0" stop-color="#8E7BFF"/><stop offset=".34" stop-color="#A86BF5"/>' +
+        '<stop offset=".62" stop-color="#C26BE8"/><stop offset="1" stop-color="#F0E6FF"/></linearGradient></defs>';
+      h.appendChild(svg);
+
+      // posiciones reales de cada letra (respeta letter-spacing)
+      var probe = document.createElementNS(NS, "text");
+      probe.setAttribute("x", x0); probe.setAttribute("y", y);
+      probe.textContent = word;
+      svg.appendChild(probe);
+      var pos = [];
+      for (var i = 0; i < word.length; i++) {
+        try { pos.push(probe.getStartPositionOfChar(i).x); } catch (e) { pos.push(null); }
+      }
+      svg.removeChild(probe);
+
+      for (var j = 0; j < word.length; j++) {
+        if (word[j] === " " || pos[j] == null) continue;
+        ["sw-line", "sw-fill"].forEach(function (cls) {
+          var t = document.createElementNS(NS, "text");
+          t.setAttribute("class", cls);
+          t.setAttribute("x", pos[j]); t.setAttribute("y", y);
+          t.style.setProperty("--d", (j * 85) + "ms");
+          t.setAttribute(cls === "sw-line" ? "stroke" : "fill", "url(#" + gid + ")");
+          t.textContent = word[j];
+          svg.appendChild(t);
+        });
+      }
+      h.classList.add("has-write");
+    }
+
+    function buildAll() { heads.forEach(build); }
+    var go = function () {
+      buildAll();
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            var h = $(".svc-big", en.target) || en.target;
+            h.classList.add("is-writing");
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.35 });
+      heads.forEach(function (h) { io.observe(h.closest(".svc-row") || h); });
+      var t = 0, lastW = window.innerWidth;
+      window.addEventListener("resize", function () {
+        if (window.innerWidth === lastW) return;
+        lastW = window.innerWidth;
+        clearTimeout(t); t = setTimeout(buildAll, 200);
+      });
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+  }
+
   /* ---------- 7. Parallax suave de imágenes de fondo ------ */
   function initParallax() {
     if (reduce || !hasST()) return;
@@ -259,6 +363,7 @@
     safe(initGallery, "gallery");
     safe(initCurves, "curves");
     safe(initParallax, "parallax");
+    safe(initWriteOn, "writeOn");
     safe(initMaskHeadings, "maskHeadings");
     safe(initScramble, "scramble");
     safe(initHud, "hud");

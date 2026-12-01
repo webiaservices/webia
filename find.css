@@ -362,29 +362,28 @@ html.js{ scroll-behavior:auto; }
     radial-gradient(55% 50% at 50% 54%, rgba(75,59,240,.32), rgba(155,48,217,.1) 48%, transparent 76%),
     radial-gradient(120% 90% at 50% 50%, transparent 60%, rgba(0,0,0,.6) 100%);
 }
-/* caja 16:9 que cubre la pantalla (como preserveAspectRatio slice) */
+/* 4 listones rectos que entran de izquierda a derecha y se quedan quietos */
 .hv-ribbons{
-  position:absolute; left:50%; top:50%;
-  width:max(100%, 177.78vh); aspect-ratio:16/9;
-  transform:translate(-50%,-50%);
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; justify-content:center;
+  gap:clamp(10px,2.2vh,22px);
 }
-/* cada listón: 7200 unidades de largo desde -2800 → 450% de ancho, corrido -175% */
 .hv-rb{
-  position:absolute; top:0; left:-175%; width:450%; max-width:none; height:100%;
-  overflow:visible; will-change:transform;
+  position:relative; width:100%; overflow:hidden;
+  height:clamp(56px,min(15vh,19vw),138px);
+  display:flex; align-items:center;
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.7);
+  will-change:transform;
 }
-.hv-rb-band,.hv-rb-shadow{ fill:none; stroke-width:142; stroke-linecap:butt; }
-.hv-rb-shadow{ stroke:#000; opacity:.5; transform:translateY(16px); }
-.hv-rb-ivory  .hv-rb-band{ stroke:#F2EFE9; }
-.hv-rb-indigo .hv-rb-band{ stroke:#4B3BF0; }
-.hv-rb-lilac  .hv-rb-band{ stroke:#C4B5FD; }
-.hv-rb-violet .hv-rb-band{ stroke:#7C3AED; }
-.hv-rb-text{
+.hv-rb span{
+  display:block; white-space:nowrap; padding-left:var(--gutter,5vw);
   font-family:"Space Grotesk",Inter,sans-serif; font-weight:700;
-  font-size:96px; letter-spacing:-.01em;
+  font-size:clamp(1.6rem,min(8.4vh,8.6vw),5.6rem); line-height:1; letter-spacing:-.015em;
 }
-.hv-rb-ivory .hv-rb-text, .hv-rb-lilac .hv-rb-text{ fill:#17141F; }
-.hv-rb-indigo .hv-rb-text, .hv-rb-violet .hv-rb-text{ fill:#F2EFE9; }
+.hv-rb-ivory { background:#F2EFE9; color:#17141F; }
+.hv-rb-indigo{ background:#4B3BF0; color:#F2EFE9; }
+.hv-rb-lilac { background:#C4B5FD; color:#17141F; }
+.hv-rb-violet{ background:#7C3AED; color:#F2EFE9; }
 
 /* borde de luz de la ✦ mientras se abre */
 .hv-star-edge{
@@ -398,8 +397,6 @@ html.js{ scroll-behavior:auto; }
 
 @media (max-width:760px){
   .hero-v2 .hv-scroll{ display:none; }
-  .hv-rb-band,.hv-rb-shadow{ stroke-width:136; }
-  .hv-rb-text{ font-size:84px; }
 }
 
 /* ---------- 4. LOGOS DE CLIENTES A COLOR ----------------- */
