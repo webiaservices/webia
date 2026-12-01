@@ -264,6 +264,14 @@
       .fromTo(brand, { scale: 1.12 }, { scale: 1, ease: "power2.out", duration: 0.6 }, 0.1)
       .fromTo(glowP, { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.2);
 
+    // ✦ de vidrio (Higgsfield): se ve a través del portal, gira hasta quedar derecho
+    // y se atenúa cuando entran los listones
+    var starImg = $("[data-hv-star]");
+    if (starImg) {
+      tl.fromTo(starImg, { scale: 1.35, rotation: -12 }, { scale: 1, rotation: 0, ease: "power2.out", duration: 0.62 }, 0.1)
+        .fromTo(starImg, { opacity: 1 }, { opacity: 0.32, duration: 0.3 }, 0.56);
+    }
+
     // 4 listones: cada uno entra deslizándose desde su lado y su texto corre
     // alternando izquierda→derecha / derecha→izquierda
     ribbons.forEach(function (rb, i) {
@@ -271,7 +279,7 @@
       // cada listón es su propia capa: se mueve con transform (GPU), sin redibujar el SVG.
       // Entra desde fuera de pantalla y sigue corriendo despacio (unidades: largo total 7200).
       tl.fromTo(rb, { xPercent: -dir * 62.5 }, { xPercent: dir * 8.3, ease: "power2.out", duration: 0.78 },
-                0.26 + i * 0.04);
+                0.44 + i * 0.04);
     });
     applyPortal();
 

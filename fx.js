@@ -241,11 +241,24 @@
     });
   }
 
+  /* ---------- 7. Parallax suave de imágenes de fondo ------ */
+  function initParallax() {
+    if (reduce || !hasST()) return;
+    var gsap = window.gsap;
+    $$("[data-fx-par]").forEach(function (el) {
+      gsap.fromTo(el, { yPercent: -8 }, {
+        yPercent: 8, ease: "none",
+        scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true }
+      });
+    });
+  }
+
   function boot() {
     // los pins se crean en orden de página (el del hero ya existe en find.js)
     safe(initZoom, "zoom");
     safe(initGallery, "gallery");
     safe(initCurves, "curves");
+    safe(initParallax, "parallax");
     safe(initMaskHeadings, "maskHeadings");
     safe(initScramble, "scramble");
     safe(initHud, "hud");
