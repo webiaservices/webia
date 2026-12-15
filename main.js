@@ -60,7 +60,9 @@
       hideSplash();
     }
     // sin intro: sin movimiento, pestaña en segundo plano o sin GSAP
-    if (!splash || reduced || document.hidden || !window.gsap) { finish(); return; }
+    var skip = root.classList.contains("intro-skip");
+    try { localStorage.setItem("webia-intro-visto", "1"); } catch (e) {}
+    if (!splash || skip || reduced || document.hidden || !window.gsap) { finish(); return; }
 
     var gsap = window.gsap;
     root.classList.add("intro-on");

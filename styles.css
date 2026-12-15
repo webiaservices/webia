@@ -78,6 +78,7 @@ h1, h2, h3 { font-family: var(--disp); text-wrap: balance; line-height: 1.04; le
   animation: splashSafety .01s 12s forwards;
 }
 @keyframes splashSafety { to { opacity: 0; pointer-events: none; visibility: hidden; } }
+html.intro-skip .splash { display: none; }
 .splash.is-out { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
 .splash.is-leaving { pointer-events: none; }
 .sp-bg { position: absolute; inset: 0; background: #060509; }
