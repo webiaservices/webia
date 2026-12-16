@@ -237,11 +237,11 @@ html.lenis{ scroll-behavior:auto !important; }
 
 /* ---------- celular ---------- */
 @media (max-width:960px){
-  .pj{ grid-template-columns:minmax(0,1fr); gap:2rem; }
+  .pj, .pj.wide{ grid-template-columns:minmax(0,1fr); gap:2rem; }
   .pj-info{ position:static; }
   .pj-screen{ height:min(62vh,520px); }
   .pj-explore{ display:none; }
-  .pj-live{ aspect-ratio:2/1; }
+  .pj-screen.pj-live:not(.on){ height:auto; aspect-ratio:2/1; } /* el alto fijo de arriba la recortaba */
 }
 @media (prefers-reduced-motion:reduce){
   .js-pj [data-pj] .pj-info > *, .js-pj [data-pj] .pj-media{ opacity:1; transform:none; transition:none; }

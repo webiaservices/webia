@@ -24,7 +24,8 @@ html.intro-on .fx-hud{ opacity:0; }
 .fx-hud .fx-sep{ opacity:.45; }
 .fx-hud [data-fx-xy], .fx-hud [data-fx-pct], .fx-hud [data-fx-clock]{ font-variant-numeric:tabular-nums; }
 @media (max-width:760px), (hover:none){ .fx-hud .fx-xy-wrap{ display:none; } }
-@media (max-width:520px){ .fx-hud{ bottom:.8rem; font-size:.56rem; } }
+/* en celular el reloj tapaba botones y textos: se esconde */
+@media (max-width:760px){ .fx-hud{ display:none; } }
 
 /* grano de película */
 .fx-grain{
