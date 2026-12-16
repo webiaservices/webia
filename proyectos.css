@@ -175,6 +175,8 @@ html.lenis{ scroll-behavior:auto !important; }
   position:relative; height:min(66vh,620px); overflow-y:auto; overscroll-behavior:contain;
   background:#F4F6FA; scrollbar-width:thin; scrollbar-color:rgba(23,20,31,.25) transparent;
 }
+.pj-screen.pj-shot{ height:auto; overflow:hidden; }
+.pj-screen:not(.pj-live) > img{ display:block; width:100%; height:auto; } /* sin esto, el alto del atributo la aplastaba */
 .pj-screen:focus-visible{ outline:2px solid var(--indigo); outline-offset:-2px; }
 .pj-pane{ display:none; }
 .pj-pane.on{ display:block; animation:pjPane .5s var(--ease) both; }

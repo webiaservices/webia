@@ -93,14 +93,21 @@ html.intro-on .fx-hud{ opacity:0; }
 }
 .fx-card figure{ margin:0; }
 .fx-card-img{
-  aspect-ratio:16/10; overflow:hidden; border-radius:18px; background:#e7e2d8;
+  /* misma proporción que las capturas (2:1): se ven completas, sin recorte */
+  position:relative; aspect-ratio:2/1; overflow:hidden; border-radius:18px; background:#e7e2d8;
   box-shadow:0 30px 60px -34px rgba(23,20,31,.45);
+  isolation:isolate; /* Safari: que la curva recorte también la imagen al hacer zoom */
+}
+/* filo fino adentro de la curva para que las capturas claras no se pierdan en el fondo */
+.fx-card-img::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(23,20,31,.08);
 }
 .fx-card-img img{
   width:100%; height:100%; object-fit:cover; object-position:top center; display:block;
-  transform:scale(1.08); transition:transform 1s cubic-bezier(.16,1,.3,1);
+  transform-origin:top center; transition:transform 1s cubic-bezier(.16,1,.3,1);
 }
-.fx-card:hover .fx-card-img img{ transform:scale(1.14); }
+.fx-card:hover .fx-card-img img{ transform:scale(1.04); }
 .fx-card figcaption{
   display:flex; align-items:baseline; gap:.7rem; margin-top:.9rem;
   font-family:var(--disp,"Space Grotesk",sans-serif);

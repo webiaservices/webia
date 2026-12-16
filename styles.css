@@ -1108,8 +1108,10 @@ html.no-js .reveal { opacity: 1; transform: none; }
 .systems-list li::before { content: "✦"; position: absolute; left: 0; color: #A99BFF; }
 
 .systems-case {
-  background: rgba(255, 255, 255, .05);
-  border: 1px solid rgba(255, 255, 255, .13);
+  /* más sólida que antes: la estrella de fondo cruzaba por detrás de los números */
+  background: rgba(20, 17, 30, .72);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, .14);
   border-radius: var(--radius);
   padding: clamp(1.7rem, 3.5vw, 2.5rem);
 }
@@ -1130,13 +1132,14 @@ html.no-js .reveal { opacity: 1; transform: none; }
   display: block;
   font-family: var(--disp);
   font-size: clamp(1.55rem, 3.2vw, 2.2rem);
-  font-weight: 700; letter-spacing: -.03em; color: #fff;
+  font-weight: 700; letter-spacing: -.03em; color: rgba(255, 255, 255, .94);
 }
-.case-metric span {
-  display: block; margin-top: .3rem;
-  font-family: var(--mono); font-size: .68rem;
+.case-metric b span { display: inline; } /* el contador va adentro del número: no es etiqueta */
+.case-metric > span {
+  display: block; margin-top: .35rem;
+  font-family: var(--mono); font-size: .72rem;
   letter-spacing: .06em; text-transform: uppercase;
-  color: rgba(242, 239, 233, .58); line-height: 1.45;
+  color: rgba(242, 239, 233, .78); line-height: 1.45;
 }
 .case-metric-hero b {
   background: linear-gradient(100deg, #8F83FF, #C77DFF);
