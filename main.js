@@ -66,17 +66,17 @@
 
     var gsap = window.gsap;
     root.classList.add("intro-on");
-    var safety = setTimeout(finish, 11500);
+    var safety = setTimeout(finish, 5000);
 
     // segunda visita en la sesión: misma intro, más ágil
     var seen = false;
     try { seen = sessionStorage.getItem("webia-intro") === "1"; sessionStorage.setItem("webia-intro", "1"); } catch (e) {}
-    var speed = seen ? 1.6 : 1;
+    var speed = seen ? 5 : 4.2;   // intro corta: ~1.5 s y se ve la página
 
-    // espera la tipografía (máx. 1.4 s) para medir "ebia" con la fuente real
+    // espera la tipografía (máx. 0.5 s) para medir "ebia" con la fuente real
     var fontsP = (document.fonts && document.fonts.load)
       ? document.fonts.load('700 100px "Space Grotesk"') : Promise.resolve();
-    Promise.race([fontsP, new Promise(function (r) { setTimeout(r, 1400); })])
+    Promise.race([fontsP, new Promise(function (r) { setTimeout(r, 500); })])
       .then(function () {
         try { build(); } catch (e) { console.warn("[splash]", e); clearTimeout(safety); finish(); }
       });
@@ -219,7 +219,7 @@
           .to(sStops, { stopColor: "#9B30D9", duration: 0.5, ease: "power1.inOut" }, 0.45);
         if (navName) fl.fromTo(navName, { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out",
                                          clearProps: "opacity,transform" }, 0.85);
-        fl.timeScale(speed);
+        fl.timeScale(2);
       }
     }
   }
@@ -790,7 +790,7 @@
     var n = waNumber();
     if (!waConfigured(n)) return;
     $$("[data-wa-link]").forEach(function (a) {
-      a.href = "https://wa.me/" + n + "?text=" + encodeURIComponent("Hola Webia, quiero cotizar mi página web 👋");
+      a.href = "https://wa.me/" + n + "?text=" + encodeURIComponent("Hola WebIA, quiero agendar mi diagnóstico de 20 minutos 👋");
     });
   }
   function initPlanButtons() {
@@ -802,6 +802,46 @@
       });
     });
   }
+  /* Agenda: todos los días, llamadas que empiezan de 8 am a 6 pm (hora del centro de México).
+     No consulta ningún calendario: la cita se confirma por WhatsApp. */
+  var AGENDA = { days: 14, from: 8, to: 18, notice: 1 };
+  function hourLabel(h) { return (h % 12 || 12) + ":00 " + (h < 12 ? "am" : "pm"); }
+  function agendaText(f) {
+    var d = f.get("dia"), h = f.get("hora");
+    if (!d || !h) return "";
+    return new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
+      .format(new Date(d + "T12:00:00Z")).replace(",", "") + " a las " + hourLabel(+h) + " (centro de México)";
+  }
+  function initAgenda() {
+    var days = $("[data-ag-days]"), hours = $("[data-ag-hours]");
+    if (!days || !hours) return;
+    // "ahora" en el centro de México (UTC-6 todo el año), sin importar dónde esté quien visita
+    var now = new Date(Date.now() - 6 * 3600e3);
+    var hourNow = now.getUTCHours() + now.getUTCMinutes() / 60;
+    function chip(name, value, html) {
+      var l = document.createElement("label");
+      l.className = "ag-chip";
+      l.innerHTML = '<input type="radio" name="' + name + '" value="' + value + '" required><span>' + html + "</span>";
+      return l;
+    }
+    var skip = hourNow + AGENDA.notice > AGENDA.to ? 1 : 0;
+    var today = "";
+    for (var i = skip; i < AGENDA.days + skip; i++) {
+      var d = new Date(now.getTime() + i * 864e5);
+      var iso = d.toISOString().slice(0, 10);
+      if (i === 0) today = iso;
+      var wd = i === 0 ? "Hoy" : new Intl.DateTimeFormat("es-MX", { weekday: "short", timeZone: "UTC" }).format(d).replace(".", "");
+      var mo = new Intl.DateTimeFormat("es-MX", { month: "short", timeZone: "UTC" }).format(d).replace(".", "");
+      days.appendChild(chip("dia", iso, "<small>" + wd + "</small><b>" + d.getUTCDate() + "</b><small>" + mo + "</small>"));
+    }
+    for (var h = AGENDA.from; h <= AGENDA.to; h++) hours.appendChild(chip("hora", h, hourLabel(h)));
+    days.addEventListener("change", function (e) {
+      $$("input", hours).forEach(function (r) {
+        r.disabled = e.target.value === today && +r.value < hourNow + AGENDA.notice;
+        if (r.disabled) r.checked = false;
+      });
+    });
+  }
   function initContactForm() {
     var form = $("[data-contact-form]");
     if (!form) return;
@@ -810,10 +850,10 @@
     function composeMessage() {
       var f = new FormData(form);
       var plan = f.get("plan");
-      return "Hola Webia 👋\n" +
+      return "Hola WebIA 👋\n" +
         "Soy " + (f.get("nombre") || "") + ", de " + (f.get("negocio") || "") + ".\n" +
-        (plan ? "Me interesa el paquete " + plan + ".\n" : "") +
-        "Lo que necesito: " + (f.get("mensaje") || "");
+        "Quiero mi diagnóstico de 20 minutos el " + agendaText(f) + ".\n" +
+        (plan ? "Me interesa: " + plan + "." : "");
     }
 
     function sendToEmail() {
@@ -827,11 +867,11 @@
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
-            _subject: "🟣 Nueva cotización desde webia",
+            _subject: "🟣 Nuevo diagnóstico desde webia",
             nombre: f.get("nombre") || "",
             negocio: f.get("negocio") || "",
             plan: f.get("plan") || "(sin plan elegido)",
-            mensaje: f.get("mensaje") || ""
+            cita: agendaText(f)
           })
         }).catch(function () {});
       } catch (_) {}
@@ -846,7 +886,7 @@
       var url = waConfigured(n)
         ? "https://wa.me/" + n + "?text=" + encodeURIComponent(msg) // llega a tu WhatsApp
         : "mailto:" + (data.email || "webiaservices@gmail.com") +
-          "?subject=" + encodeURIComponent("Quiero mi página con Webia") +
+          "?subject=" + encodeURIComponent("Quiero agendar mi diagnóstico") +
           "&body=" + encodeURIComponent(msg);
       window.open(url, "_blank");
       if (ok) ok.hidden = false;
@@ -858,7 +898,7 @@
         if (!form.reportValidity()) return;
         sendToEmail();
         location.href = "mailto:" + (data.email || "webiaservices@gmail.com") +
-          "?subject=" + encodeURIComponent("Quiero mi página con Webia") +
+          "?subject=" + encodeURIComponent("Quiero agendar mi diagnóstico") +
           "&body=" + encodeURIComponent(composeMessage());
         if (ok) ok.hidden = false;
       });
@@ -875,6 +915,7 @@
     safe(initCursor, "initCursor");
     safe(initNav, "initNav");
     safe(initSmoothAnchors, "initSmoothAnchors");
+    safe(initAgenda, "initAgenda");
     safe(initScrollBar, "initScrollBar");
     safe(initSectionNumbers, "initSectionNumbers");
     safe(initReveals, "initReveals");

@@ -123,6 +123,7 @@ html.lenis{ scroll-behavior:auto !important; }
 .pj-lead{ margin:1.4rem 0 0; font-size:clamp(1rem,1.15vw,1.1rem); line-height:1.6; color:#3d3848; max-width:52ch; }
 .pj-stats{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1px; margin:1.8rem 0 0; background:var(--line); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
 .pj-stats > div{ background:var(--paper); padding:1rem 1.15rem; }
+.pj-stats > div:last-child:nth-child(odd){ grid-column:1 / -1; }
 .pj-stats dt{ font-family:"JetBrains Mono",monospace; font-size:.64rem; letter-spacing:.1em; text-transform:uppercase; color:var(--mute); }
 .pj-stats dd{ margin:.35rem 0 0; font-family:"Space Grotesk",Inter,sans-serif; font-weight:700; font-size:clamp(1.5rem,2.3vw,2.1rem); letter-spacing:-.03em; }
 .pj-feats{ list-style:none; margin:1.6rem 0 0; padding:0; display:grid; gap:.55rem; }

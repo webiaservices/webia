@@ -421,7 +421,12 @@
     var t = 0;
     // refrescar en medio de una escena fijada (p. ej. al cargar logos lazy en celular)
     // descuadra el pin: se pospone hasta que ninguna escena esté fijada
+    // refrescar a media carrera corta el scroll suave de los botones (en celular se
+    // quedaba a media página): se espera a que la página lleve un momento quieta
+    var lastScroll = 0;
+    window.addEventListener("scroll", function () { lastScroll = Date.now(); }, { passive: true });
     function refreshWhenFree() {
+      if (Date.now() - lastScroll < 250) { clearTimeout(t); t = setTimeout(refreshWhenFree, 300); return; }
       var pinned = window.ScrollTrigger.getAll().some(function (st) { return st.pin && st.isActive; });
       if (pinned) { clearTimeout(t); t = setTimeout(refreshWhenFree, 400); return; }
       window.ScrollTrigger.refresh();
